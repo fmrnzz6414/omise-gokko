@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- セキュリティ設定：外部との通信・外部ファイルの読み込みをすべて禁止しています -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#e8590c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="おみせやさん">
 <title>おみせやさんごっこ</title>
+<!-- アイコン：パソコンのタブは埋め込み画像、スマホのホーム画面は同じフォルダの画像（icon-180.png・icon-192.png） -->
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <style>
 :root{
   --bg:#fff8f0;--card:#fff;--text:#2b2118;--muted:#7a6a5c;--line:#eadfd3;
@@ -217,7 +221,7 @@ details.help summary{cursor:pointer;color:var(--accent);font-weight:700}
 
 /* ===== 設定（公開時に書き換えてください） ===== */
 const PROMO = { url: '', label: '高機能版はこちら' };   // 例: BOOTHの商品ページURL。空なら表示しません
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 const APP = 'omise-gokko';
 const STORE_KEY = 'omise-gokko:v1';   // 設定・きろく（localStorage）
@@ -665,7 +669,8 @@ function linesFor(role){
   if(role==='clerk'){
     if(ph==='shop') return lineItems().length ? ['ほかに ございますか？', ...sh.cl] : ['いらっしゃいませ！','なにに しますか？'];
     if(ph==='pay') return [`ぜんぶで ${money(T)}です`, sh.job[1]+'ね'];
-    if(ph==='change') return [`${money(s.paid)} おあずかり します`, `${money(need())}の おつりです`];
+    // レベル3は おつりを 自分で けいさんするので、せりふに こたえを 出さない
+    if(ph==='change') return [`${money(s.paid)} おあずかり します`, lvOf()===3 ? 'おつりを どうぞ' : `${money(need())}の おつりです`];
     return ['ありがとう ございました！','また きてね'];
   }
   const p=s.point && itemById(s.point);
