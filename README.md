@@ -9,7 +9,7 @@
 
 ## ▶ 遊んでみる
 
-**https://YOUR-NAME.github.io/omise-gokko/**
+**https://fmrnzz6414.github.io/omise-gokko/**
 
 <!-- 公開後、YOUR-NAME をGitHubのユーザー名に書き換えてください -->
 
@@ -85,4 +85,4 @@ iPad / iPhone の Safari、Android の Chrome、パソコンの Chrome / Edge / 
 
 ---
 
-作者：YOUR-NAME ／ ご意見・不具合報告は [Issues](../../issues) からどうぞ
+作者：fmrnzz6414 ／ ご意見・不具合報告は [Issues](../../issues) からどうぞ
