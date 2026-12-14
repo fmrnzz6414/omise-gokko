@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- セキュリティ設定：外部との通信・外部ファイルの読み込みをすべて禁止しています -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おみせやさん">
+<title>おみせやさんごっこ</title>
+<style>
+:root{
+  --bg:#fff8f0;--card:#fff;--text:#2b2118;--muted:#7a6a5c;--line:#eadfd3;
+  --accent:#e8590c;--accent-soft:#fff0e3;--ok:#2b8a3e;--ok-soft:#e6f4e9;--warn:#b35c00;--warn-soft:#fff3db;
+  --danger:#d92d20;--danger-soft:#fde8e6;--clerk:#e7f5ff;--clerk-ink:#1864ab;--cust:#fff4e6;--cust-ink:#c2410c;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17130f;--card:#231d18;--text:#f3ebe3;--muted:#b3a496;--line:#3a3029;
+  --accent:#ff8a4c;--accent-soft:#3a2416;--ok:#69db7c;--ok-soft:#1c3322;--warn:#ffc078;--warn-soft:#3a2c10;
+  --danger:#ff6b5e;--danger-soft:#3d1d1a;--clerk:#14273a;--clerk-ink:#74c0fc;--cust:#33230f;--cust-ink:#ffa94d}
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.wrap{max-width:900px;margin:0 auto;padding:10px 14px}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:19px;margin:0;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secure{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:520px){ .secure .t{display:none} }
+button{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:15px;line-height:1.3;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn.primary{color:#2a1205}}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:13px;border-radius:10px}
+.btn.big{padding:14px 18px;font-size:18px;border-radius:14px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+.card h2{font-size:16px;margin:0 0 8px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border:0;background:var(--card);color:var(--muted);padding:9px 8px;font-size:14px;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.lbl{font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:700}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0}
+.sw input{width:22px;height:22px;accent-color:var(--accent)}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px 8px 24px}
+footer a{color:var(--accent)}
+/* ホーム */
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lv{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 6px;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.lv b{font-size:15px}
+.lv span{font-size:12px;color:var(--muted)}
+.lv[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.lv[aria-pressed="true"] b{color:var(--accent)}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shop{border:0;border-radius:18px;padding:16px 8px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.15);position:relative}
+.shop .ic{font-size:44px;line-height:1.1}
+.shop .sub{font-size:11px;font-weight:600;opacity:.9}
+.shop:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.shop.add{background:none;border:2px dashed var(--line);color:var(--muted);box-shadow:none}
+.shop img.ic{width:48px;height:48px;object-fit:cover;border-radius:10px}
+.promo{border-style:dashed}
+.promo h2{color:var(--accent)}
+/* じゅんび */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.tile{position:relative;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:6px 3px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;touch-action:manipulation}
+.tile .em{font-size:30px;line-height:1.15}
+.tile img.em{width:40px;height:40px;object-fit:cover;border-radius:8px}
+.tile .nm{font-size:12px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .pr{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:-.5px}
+.tile.off{opacity:.35}
+.tile.on{border-color:var(--accent)}
+.tile.pt{border-color:var(--cust-ink);box-shadow:0 0 0 3px var(--cust-ink);animation:wig .6s ease 2}
+.tile.sold::after{content:"うりきれ";position:absolute;inset:auto 0 40% 0;background:var(--danger);color:#fff;font-size:11px;font-weight:800;transform:rotate(-12deg)}
+.tile .cnt{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;line-height:24px;padding:0 6px}
+.tile .finger{position:absolute;top:-10px;left:-6px;font-size:20px}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.stepper{display:flex;align-items:center;gap:4px;justify-content:center;margin-top:3px}
+.stepper button{width:26px;height:26px;border-radius:13px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:800;padding:0;line-height:1}
+.wrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow .n{min-width:3em;text-align:center;font-weight:800;font-size:18px}
+.sticky{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:8px;justify-content:center;z-index:3}
+/* お金 */
+.coin{width:46px;height:46px;border-radius:50%;border:2px solid rgba(0,0,0,.18);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#3b2f22;cursor:pointer;position:relative;flex:none;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);touch-action:manipulation}
+.coin.d1{background:#e9ecef}.coin.d5{background:#f6d58a}.coin.d10{background:#d9a273}.coin.d50{background:#f1f3f5}.coin.d100{background:#dfe3e8}.coin.d500{background:#f3d36b}
+.coin.lv1{background:#ffd43b;font-size:22px;color:#e67700}
+.coin.d1000{width:72px;height:42px;border-radius:6px;background:#c5b3f6;font-size:14px;flex-direction:column;line-height:1}
+.coin.d1000 small{font-size:8px;font-weight:700;opacity:.8}
+.coin .x{position:absolute;bottom:-7px;right:-9px;background:var(--text);color:var(--bg);border-radius:10px;font-size:11px;padding:0 5px;line-height:18px;font-weight:800}
+.coins{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center}
+.coin.small{width:34px;height:34px;font-size:11px}
+.coin.d1000.small{width:52px;height:30px}
+.coin.lv1.small{font-size:16px}
+.moneyline{font-weight:800}
+/* あそぶ画面 */
+.play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;z-index:10}
+.half{flex:1 1 0;min-height:0;display:flex}
+.half.top{transform:rotate(180deg)}
+.side{flex:1;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;min-height:0;overflow:auto}
+.side.clerk{background:var(--clerk)}
+.side.customer{background:var(--cust)}
+.shead{display:flex;align-items:stretch;gap:8px}
+.role{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:64px;font-weight:800;font-size:13px;line-height:1.2;text-align:center}
+.side.clerk .role{color:var(--clerk-ink)} .side.customer .role{color:var(--cust-ink)}
+.role .av{font-size:28px}
+.say{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:6px 12px;display:flex;align-items:center;gap:8px;border:2px solid var(--line);cursor:pointer;text-align:left;position:relative}
+.say .t{font-size:20px;font-weight:800;line-height:1.25}
+.say .sp{font-size:20px;flex:none}
+.say.big .t{font-size:24px}
+.say .more{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.say .more span{font-size:12px;background:var(--bg);border-radius:8px;padding:1px 8px;color:var(--muted)}
+.msg{font-weight:800;font-size:16px;border-radius:12px;padding:6px 12px;background:var(--card);border:2px solid var(--accent);color:var(--accent);animation:pop .25s ease}
+.msg.ok{border-color:var(--ok);color:var(--ok)}
+@keyframes pop{0%{transform:scale(.9);opacity:.4}100%{transform:scale(1);opacity:1}}
+.cols{display:flex;gap:8px;flex:1;min-height:0;flex-wrap:wrap;align-content:flex-start}
+.col{background:var(--card);border-radius:14px;padding:8px;min-width:0;flex:1 1 200px;display:flex;flex-direction:column;gap:6px}
+.col.w2{flex:2 1 280px}
+.col h3{margin:0;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.col h3 .r{margin-left:auto}
+.reg{list-style:none;margin:0;padding:0;font-size:15px}
+.reg li{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.reg li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reg li .minus{width:28px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer;padding:0;flex:none}
+.total{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:900}
+.total .v{font-size:28px;color:var(--accent)}
+.total .v.small{font-size:20px}
+.fb{border:0;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.fb.sub{background:var(--card);color:var(--text);border:2px solid var(--line);font-size:15px;padding:9px 12px}
+.fb.ok{background:var(--ok)}
+.fb:disabled{opacity:.4}
+@media (prefers-color-scheme:dark){.fb:not(.sub){color:#1b0e05}}
+.fb:active{transform:scale(.97)}
+.fbrow{display:flex;gap:8px;flex-wrap:wrap}
+.fbrow .fb{flex:1 1 auto}
+.strip{flex:none;height:72px;display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--card);border-top:2px dashed var(--line);border-bottom:2px dashed var(--line)}
+.tray{flex:1;min-width:0;height:60px;border-radius:30px;background:var(--bg);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;overflow-x:auto}
+.tray .lb{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.tray.box{height:auto;min-height:60px;border-radius:18px;flex-wrap:wrap;padding:6px 12px}
+.ico{width:46px;height:46px;border-radius:23px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;flex:none;padding:0}
+.reqcard{background:#fffbe6;border:2px dashed #f59f00;border-radius:12px;padding:6px 10px;font-weight:800;color:#5c3d00;font-size:16px}
+@media (prefers-color-scheme:dark){.reqcard{background:#3a2c10;color:#ffd8a8}}
+.hapcard{background:var(--danger-soft);border:2px solid var(--danger);border-radius:12px;padding:6px 10px;font-weight:800;color:var(--danger);font-size:15px}
+.stk{display:flex;flex-wrap:wrap;gap:8px}
+.stk button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 10px;font-size:15px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:78px;touch-action:manipulation}
+.stk button .e{font-size:30px}
+.stk button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.receipt{background:#fff;color:#222;border-radius:6px;padding:10px 14px;font-family:ui-monospace,"Osaka-Mono",monospace;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:340px;width:100%;margin:0 auto;line-height:1.45}
+.receipt .c{text-align:center}
+.receipt .l{display:flex;justify-content:space-between;gap:8px}
+.receipt hr{border:0;border-top:1px dashed #999;margin:5px 0}
+.cardbal{display:flex;align-items:center;gap:8px}
+.cardbal .bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.cardbal .bar i{display:block;height:100%;background:linear-gradient(90deg,#4dabf7,#1c7ed6);transition:width 1.2s ease}
+.pcard{width:76px;height:48px;border-radius:8px;background:linear-gradient(135deg,#4dabf7,#1c7ed6);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;border:0;cursor:pointer;text-align:center;line-height:1.2;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.pcard.small{width:54px;height:34px;font-size:9px}
+.turnbar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
+.turnbar .seg{flex:1;flex-wrap:nowrap}
+@media (max-width:420px){ .turnbar .seg button{font-size:13px;padding:9px 4px} .col h3 .r{display:none} .role{min-width:52px} }
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay .in{background:var(--card);border-radius:20px;padding:24px;text-align:center;max-width:420px;width:100%}
+.overlay .big{font-size:52px}
+.overlay p{font-size:20px;font-weight:800;margin:8px 0 16px}
+.flash{animation:flash .9s ease}
+@keyframes flash{0%{background:var(--ok-soft)}100%{background:transparent}}
+.memo{list-style:none;margin:0;padding:0;font-size:15px}
+.memo li{padding:2px 0}
+.memo li.ok{color:var(--ok);text-decoration:line-through}
+.wait{font-size:18px;font-weight:800;color:var(--muted);text-align:center;padding:10px}
+/* ダイアログ */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:var(--card);color:var(--text);border-radius:16px;padding:18px;width:min(560px,96vw);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:17px}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+/* 編集 */
+.ed{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.ed .pic{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;padding:0;overflow:hidden}
+.ed .pic img{width:100%;height:100%;object-fit:cover}
+.ed .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ed .f input[type=number]{width:84px}
+.ed .f input.nm{flex:1 1 140px}
+.ed .f label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.stbook{display:flex;flex-wrap:wrap;gap:8px}
+.stbook span{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700}
+.rcpt{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.rcpt .m{color:var(--muted);font-size:12px}
+details.help{margin-top:8px;font-size:14px}
+details.help summary{cursor:pointer;color:var(--accent);font-weight:700}
+.help li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+
+/* ===== 設定（公開時に書き換えてください） ===== */
+const PROMO = { url: '', label: '高機能版はこちら' };   // 例: BOOTHの商品ページURL。空なら表示しません
+const VERSION = '1.0.0';
+
+const APP = 'omise-gokko';
+const STORE_KEY = 'omise-gokko:v1';   // 設定・きろく（localStorage）
+const DB_NAME = 'omise-gokko';        // しなものの写真（IndexedDB）
+
+/* ===== レベル・お金 ===== */
+const LEVELS = [
+  {id:1, name:'はじめて', age:'3〜4さい', note:'ねだんは ●の かず', denoms:[1], card:false},
+  {id:2, name:'10えんと100えん', age:'5〜6さい', note:'おつりは アプリが おしえる', denoms:[10,50,100,500], card:true},
+  {id:3, name:'おつりに ちょうせん', age:'しょうがく1〜2ねん', note:'おつりを じぶんで けいさん', denoms:[1,5,10,50,100,500,1000], card:true},
+];
+const WALLET0 = {1:{1:20}, 2:{10:10,50:4,100:8,500:2}, 3:{1:5,5:2,10:6,50:2,100:5,500:2,1000:1}};
+const ICONS = ['🧑','👩','👨','🧒','👧','👦','👶','👵','👴','🐻','🐰','🐱','🐶','🦊','🐼','🐸'];
+const SHOP_ICONS = ['🏠','🧸','📚','🚗','🎨','🧩','👗','🍽','🍣','🍕','☕','🧃','🎮','⚽','💎','🐟'];
+const STK = [['teinei','🌸','ていねい'],['niko','😊','にこにこ'],['hayai','⚡','はやい'],['yasashii','💝','やさしい'],['osusume','👍','おすすめ じょうず'],['koe','📣','げんきな こえ']];
+const COLORS = ['','あかい','きいろい','みどりの','ピンクの','むらさきの','オレンジいろの','ちゃいろの','しろい'];
+
+/* ===== おみせ（しなもの：[え, なまえ, ●のかず, ねだん（10えんきざみ）, ねだん（レベル3）, いろ]） ===== */
+const SHOPS = [
+  {id:'yaoya', name:'やおやさん', icon:'🥕', color:'#2f9e44', u:'こ', job:['🛍','ふくろに いれる'],
+    cl:['ふくろに いれますね','あまくて おいしいですよ'], cu:['どれが あまいですか？','ふくろは いりません'],
+    req:['カレーを つくるので やさいを 2しゅるい ください','くだものを 3こ ください'],
+    items:[['🍎','りんご',2,120,98,'あかい'],['🍌','バナナ',1,100,88,'きいろい'],['🥕','にんじん',1,50,48,'オレンジいろの'],['🍅','トマト',2,80,78,'あかい'],
+      ['🥒','きゅうり',1,40,35,'みどりの'],['🍇','ぶどう',4,300,298,'むらさきの'],['🍓','いちご',3,250,248,'あかい'],['🍉','すいか',5,500,480,'みどりの'],['🥔','じゃがいも',1,60,58,'ちゃいろの'],['🍆','なす',2,70,68,'むらさきの']]},
+  {id:'pan', name:'パンやさん', icon:'🥐', color:'#c2410c', u:'こ', job:['🛍','ふくろに いれる'],
+    cl:['やきたて ですよ','あたためますか？'], cu:['やきたては どれですか？','ふくろに いれてください'],
+    req:['あさごはんの パンを 2こ ください','あまい パンを ください'],
+    items:[['🍞','しょくぱん',3,200,198,'しろい'],['🥐','クロワッサン',2,150,140,'ちゃいろの'],['🥖','フランスパン',3,250,238,'ちゃいろの'],['🥯','ベーグル',2,160,158,'ちゃいろの'],
+      ['🥪','サンドイッチ',3,280,275,''],['🍩','ドーナツ',1,120,108,'ピンクの'],['🥞','ホットケーキ',2,200,190,''],['🍔','ハンバーガー',3,300,298,'']]},
+  {id:'okashi', name:'おかしやさん', icon:'🍬', color:'#d6336c', u:'こ', job:['🛍','ふくろに いれる'],
+    cl:['えんそくの おやつですか？','100えんまで えらべますよ'], cu:['100えんで なにが かえますか？','ちいさい ふくろを ください'],
+    req:['100えんまでで えんそくの おやつを ください','あまくない おかしを ください'],
+    items:[['🍪','クッキー',1,50,48,'ちゃいろの'],['🍬','あめ',1,10,8,''],['🍫','チョコ',2,100,98,'ちゃいろの'],['🍭','キャンディ',1,30,27,'ピンクの'],
+      ['🍿','ポップコーン',2,80,75,'しろい'],['🍡','おだんご',2,70,64,'ピンクの'],['🍘','おせんべい',1,40,38,'ちゃいろの'],['🍦','ソフトクリーム',3,150,140,'しろい']]},
+  {id:'cake', name:'ケーキやさん', icon:'🍰', color:'#ae3ec9', u:'こ', job:['🎁','はこに つめる'],
+    cl:['おいくつですか？','つめたいのを いれますね'], cu:['おすすめは どれですか？','おたんじょうびの ケーキを ください'],
+    req:['かぞく 4にんぶんの ケーキを ください','おたんじょうびの ケーキを ください'],
+    items:[['🍰','ショートケーキ',3,350,340,'しろい'],['🎂','ホールケーキ',5,900,880,'しろい'],['🍮','プリン',2,200,180,'きいろい'],['🧁','カップケーキ',2,250,230,'ピンクの'],
+      ['🥧','アップルパイ',3,300,290,'ちゃいろの'],['🍨','アイス',2,200,190,'しろい'],['🍩','ドーナツ',1,150,140,'ピンクの'],['🍪','クッキー',1,100,95,'ちゃいろの']]},
+  {id:'hana', name:'おはなやさん', icon:'🌷', color:'#e64980', u:'ほん', job:['🎀','リボンを むすぶ'],
+    cl:['どなたに あげますか？','リボンは なにいろに しますか？'], cu:['おかあさんに あげたいです','いい においの はなは どれですか？'],
+    req:['おかあさんに あげる はなを 3ぼん ください','きいろい はなを ください'],
+    items:[['🌹','バラ',3,200,198,'あかい'],['🌷','チューリップ',2,150,148,'ピンクの'],['🌻','ひまわり',2,180,175,'きいろい'],['🌼','マーガレット',1,100,95,'きいろい'],
+      ['🌸','さくら',2,150,140,'ピンクの'],['🌺','ハイビスカス',3,220,215,'あかい'],['💐','はなたば',5,800,780,''],['🌵','サボテン',3,300,298,'みどりの']]},
+  {id:'super', name:'スーパー', icon:'🛒', color:'#1971c2', u:'こ', job:['🛍','レジぶくろに いれる'], beep:true,
+    cl:['レジぶくろは いりますか？','ポイントカードは おもちですか？'], cu:['ふくろは いりません','たまごは どこですか？'],
+    req:['おつかいメモの ものを ぜんぶ ください','あさごはんの ものを 3つ ください'],
+    items:[['🥛','ぎゅうにゅう',2,200,198,'しろい'],['🥚','たまご',2,250,238,'しろい'],['🍞','しょくぱん',2,180,168,'しろい'],['🍙','おにぎり',1,120,118,'しろい'],
+      ['🍌','バナナ',1,100,98,'きいろい'],['🧀','チーズ',3,300,298,'きいろい'],['🍜','ラーメン',2,200,178,''],['🍚','おこめ',5,800,798,'しろい'],['🍗','からあげ',3,300,298,'ちゃいろの']]},
+];
+const SHOP = Object.fromEntries(SHOPS.map(s=>[s.id,s]));
+const HINTS = [
+  'わざと10円多く渡して、子どもが気づくか見てみましょう。',
+  '「どうしてそれを選んだの？」と理由を聞いてみましょう。',
+  'お金が足りないときは、何を戻すかを一緒に考えましょう。すぐに答えを言わないのがコツです。',
+  '子どもが店員のときは「おすすめはどれですか？」と聞いてみましょう。',
+  'ありがとうシールを渡すとき、理由をひとこと言葉で伝えましょう。',
+  'おつりを数えるときは、一緒に声に出して数えましょう（100、150、160…）。',
+  'カードで払ったあと「のこりはいくら？」「あと何が買える？」と聞いてみましょう。',
+  '「ほしいもの」と「頼まれたもの」を分けて考えるよう、おつかいメモを使ってみましょう。',
+  'おとなが店員のときは、わざとゆっくり・ていねいに話して、お手本を見せましょう。',
+  '終わったら「きょうのうりあげ」を一緒に見て、いちばん売れた物の話をしましょう。',
+];
+
+/* ===== 小道具 ===== */
+const str=(v,n)=>String(v==null?'':v).slice(0,n);
+const num=(v,min,max)=>{ const x=Number(v); return Number.isFinite(x)&&x>=min&&x<=max ? x : null; };
+const int=(v,min,max,d)=>{ const x=num(v,min,max); return x==null?d:Math.round(x); };
+function uid(){ return Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,7); }
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pad=n=>String(n).padStart(2,'0');
+function h(tag, attrs, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v;
+    else if(k==='style') el.style.cssText=v;
+    else if(k==='value') el.value=v;
+    else if(k==='checked') el.checked=!!v;
+    else if(k==='selected') el.selected=!!v;
+    else if(k==='tap'){ // 指が触れた瞬間に反応（二人同時に押せるように）
+      el.addEventListener('pointerdown', e=>{ if(e.button>0) return; e.preventDefault(); v(e); });
+      el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); v(e); } });
+    }
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true?'':v);
+  }
+  for(const k of kids.flat(Infinity)){ if(k==null || k===false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+// null を除いて追加・入れ替え（append/replaceChildren に null を渡すと「null」と表示されるため）
+function add(el, ...kids){ el.append(...kids.flat(Infinity).filter(k=>k!=null && k!==false)); return el; }
+function put(el, ...kids){ el.replaceChildren(...kids.flat(Infinity).filter(k=>k!=null && k!==false)); return el; }
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600); }
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const a=h('a',{href:URL.createObjectURL(blob), download:name});
+  document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+// confirm()/alert() の代わり（ページ内のダイアログ）
+function modal(title, ...kids){
+  const box=h('div',{class:'box', role:'dialog', 'aria-modal':'true'}, title?h('h3',{},title):null, ...kids);
+  const m=h('div',{class:'modal'}, box);
+  m.addEventListener('click',e=>{ if(e.target===m) m.close(); });
+  m.close=()=>{ m.remove(); if(m.onclose) m.onclose(); };
+  document.body.append(m); return m;
+}
+function ask(msg, ok, opt){
+  opt=opt||{};
+  return new Promise(res=>{
+    let done=false; const fin=v=>{ if(done) return; done=true; res(v); m.close(); };
+    const m=modal(opt.title||'', h('p',{style:'white-space:pre-wrap;margin:0;font-size:16px'}, msg),
+      h('div',{class:'dlgbtns'},
+        opt.noCancel ? null : h('button',{class:'btn', onclick:()=>fin(false)}, opt.cancel||'やめる'),
+        h('button',{class:'btn '+(opt.danger?'danger':'primary'), onclick:()=>fin(true)}, ok||'OK')));
+    m.onclose=()=>{ if(!done){ done=true; res(false); } };
+  });
+}
+const info=(msg,title)=>ask(msg,'OK',{noCancel:true, title});
+const closeModals=()=>document.querySelectorAll('.modal').forEach(m=>m.close?m.close():m.remove());
+
+/* ===== 音（Web Audio で作る。音のファイルは読み込まない） ===== */
+let AC=null;
+function ac(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) try{ AC=new C(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume().catch(()=>{}); return AC; }
+function tone(f, dur, type, vol, delay){
+  if(!DB.set.sound) return; const a=ac(); if(!a) return;
+  const t=a.currentTime+(delay||0); const o=a.createOscillator(), g=a.createGain();
+  o.type=type||'sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const SND={
+  tap:()=>tone(880,.05,'sine',.05),
+  pi:()=>tone(1760,.12,'square',.06),
+  coin:()=>{ tone(1320,.06,'triangle',.09); tone(1760,.09,'triangle',.07,.05); },
+  chin:()=>{ tone(1568,.18,'sine',.12); tone(2093,.45,'sine',.1,.09); },
+  bubu:()=>{ tone(180,.18,'sawtooth',.07); tone(150,.28,'sawtooth',.07,.2); },
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.08)),
+  job:()=>[660,880].forEach((f,i)=>tone(f,.1,'triangle',.07,i*.07)),
+};
+/* 読み上げ（端末の中の声だけを使う） */
+function speak(text){
+  if(!DB.set.speak || !('speechSynthesis' in window)) return;
+  try{
+    const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang) && v.localService!==false);
+    if(!vs.length){ toast('この端末には読み上げの声がありません'); return; }
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[●]/g,'')); u.lang='ja-JP'; u.voice=vs[0]; u.rate=0.95; u.pitch=1.1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* 画面を消さない */
+let wakeLock=null;
+async function keepAwake(on){
+  try{
+    if(on && 'wakeLock' in navigator && !wakeLock){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }
+    if(!on && wakeLock){ await wakeLock.release(); wakeLock=null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && G) keepAwake(true); });
+
+/* ===== 保存 ===== */
+function freshDB(){
+  return {v:1, players:[{id:'p1', name:'おとな', icon:'🧑'},{id:'p2', name:'こども', icon:'🧒'}],
+    set:{lv:2, layout:'auto', sound:true, speak:true, lines:true, hap:true, hint:true, swap:3},
+    edits:{}, custom:[], hist:[], stk:{}, wal:null};
+}
+function cleanItem(x, i){
+  if(!x || typeof x!=='object') return null;
+  const n=str(x.n,16).trim(); if(!n) return null;
+  const p=int(x.p,1,99990,100);
+  return {id:str(x.id,40)||uid(), e:str(x.e,8)||'🎁', ph:str(x.ph,40), n, c:int(x.c,1,9,1), p, q:int(x.q,1,99999,p), col:COLORS.includes(x.col)?x.col:''};
+}
+function cleanShop(s){
+  if(!s || typeof s!=='object') return null;
+  return {id:str(s.id,40)||uid(), name:str(s.name,16).trim()||'おうちのおみせ', icon:str(s.icon,8)||'🏠', ph:str(s.ph,40),
+    items:Array.isArray(s.items)?s.items.slice(0,24).map(cleanItem).filter(Boolean):[]};
+}
+function cleanReceipt(r){
+  if(!r || typeof r!=='object') return null;
+  return {t:int(r.t,0,9e15,Date.now()), shop:str(r.shop,20), icon:str(r.icon,8), lv:int(r.lv,1,3,2),
+    items:Array.isArray(r.items)?r.items.slice(0,40).map(x=>Array.isArray(x)?[str(x[0],16), str(x[1],8), int(x[2],1,99,1), int(x[3],0,99999,0)]:null).filter(Boolean):[],
+    total:int(r.total,0,999999,0), disc:int(r.disc,0,9999,0), how:r.how==='card'?'card':'cash', paid:int(r.paid,0,999999,0), chg:int(r.chg,0,999999,0),
+    clerk:str(r.clerk,12), cust:str(r.cust,12), s1:str(r.s1,12), s2:str(r.s2,12)};
+}
+function cleanCoins(o, lv){ const out={}; for(const d of LEVELS[lv-1].denoms){ out[d]=int(o&&o[d],0,99,0); } return out; }
+function sanitize(s){
+  if(!s || typeof s!=='object') return null;
+  const d=freshDB(); const st=s.set||{};
+  const players=Array.isArray(s.players)?s.players.slice(0,4).map(p=>p&&str(p.name,10).trim()?{id:str(p.id,40)||uid(), name:str(p.name,10).trim(), icon:ICONS.includes(p.icon)?p.icon:'🙂'}:null).filter(Boolean):[];
+  if(players.length>=2) d.players=players;
+  d.set={lv:int(st.lv,1,3,2), layout:['auto','face','turn','two'].includes(st.layout)?st.layout:'auto',
+    sound:st.sound!==false, speak:st.speak!==false, lines:st.lines!==false, hap:st.hap!==false, hint:st.hint!==false, swap:[0,2,3,5].includes(st.swap)?st.swap:3};
+  if(s.edits && typeof s.edits==='object') for(const id of Object.keys(s.edits)) if(SHOP[id] && Array.isArray(s.edits[id])) d.edits[id]=s.edits[id].slice(0,24).map(cleanItem).filter(Boolean);
+  d.custom=Array.isArray(s.custom)?s.custom.slice(0,12).map(cleanShop).filter(Boolean):[];
+  d.hist=Array.isArray(s.hist)?s.hist.slice(0,100).map(cleanReceipt).filter(Boolean):[];
+  if(s.stk && typeof s.stk==='object') for(const pid of Object.keys(s.stk).slice(0,20)){ const o={}; for(const [k] of STK) { const n=int(s.stk[pid]&&s.stk[pid][k],0,99999,0); if(n) o[k]=n; } d.stk[str(pid,40)]=o; }
+  if(s.wal && typeof s.wal==='object'){ const lv=int(s.wal.lv,1,3,2); d.wal={lv, coins:cleanCoins(s.wal.coins,lv), card:int(s.wal.card,0,99999,0)}; }
+  return d;
+}
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=sanitize(JSON.parse(raw)); if(s) return s; } }catch(e){}
+  return freshDB();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ toast('保存できませんでした（ブラウザの設定を確認してください）'); } }
+let DB=load();
+
+/* ===== 写真（IndexedDB。表示は data: URL） ===== */
+let dbp=null;
+function openDb(){
+  if(!dbp) dbp=new Promise((res,rej)=>{
+    if(!('indexedDB' in window)){ rej(new Error('no idb')); return; }
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos',{keyPath:'id'}); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+  return dbp;
+}
+async function idb(mode, fn){
+  const d=await openDb();
+  return new Promise((res,rej)=>{
+    const tx=d.transaction('photos',mode); const rq=fn(tx.objectStore('photos')); let out;
+    if(rq) rq.onsuccess=()=>{ out=rq.result; };
+    tx.oncomplete=()=>res(out); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+  });
+}
+const PH=new Map();   // id → data: URL
+const photoPut=p=>{ PH.set(p.id,p.d); return idb('readwrite',s=>s.put(p)); };
+const photoDel=id=>{ PH.delete(id); return idb('readwrite',s=>s.delete(id)); };
+async function photoLoadAll(){ try{ const all=await idb('readonly',s=>s.getAll()); for(const p of all||[]) if(p && typeof p.d==='string' && /^data:image\//.test(p.d)) PH.set(p.id,p.d); }catch(e){} }
+function blobToDataUrl(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
+async function toBitmap(file){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){} try{ return await createImageBitmap(file); }catch(e){} }
+  return loadImg(await blobToDataUrl(file));
+}
+async function makePhoto(file){
+  if(file.size>40*1024*1024) throw new Error('big');
+  const src=await toBitmap(file);
+  // しなものの写真は真ん中を正方形に切り抜いて 480px にする
+  const s=Math.min(src.width,src.height), out=Math.min(480,s);
+  const c=document.createElement('canvas'); c.width=out; c.height=out;
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,out,out);
+  x.drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,out,out);
+  if(src.close) src.close();
+  return {id:uid(), d:c.toDataURL('image/jpeg',0.82)};
+}
+function usedPhotos(){ const u=new Set(); const E=V.editor; if(E){ if(E.ph) u.add(E.ph); for(const i of E.items) if(i.ph) u.add(i.ph); } for(const s of DB.custom){ if(s.ph) u.add(s.ph); for(const i of s.items) if(i.ph) u.add(i.ph); } for(const l of Object.values(DB.edits)) for(const i of l) if(i.ph) u.add(i.ph); return u; }
+async function cleanupPhotos(){ try{ const u=usedPhotos(); for(const id of [...PH.keys()]) if(!u.has(id)) await photoDel(id); }catch(e){} }
+function pic(it, cls){ return it.ph && PH.has(it.ph) ? h('img',{class:cls||'em', src:PH.get(it.ph), alt:''}) : h('span',{class:cls||'em','aria-hidden':'true'}, it.e||'🎁'); }
+
+/* ===== おみせの中身 ===== */
+function builtinItems(sh){ return sh.items.map((x,i)=>({id:`${sh.id}-${i}`, e:x[0], ph:'', n:x[1], c:x[2], p:x[3], q:x[4], col:x[5]})); }
+function shopFull(id){
+  const b=SHOP[id];
+  if(b) return {...b, builtin:true, items:(DB.edits[id]||builtinItems(b)).map(x=>({...x}))};
+  const c=DB.custom.find(s=>s.id===id); if(!c) return null;
+  return {id:c.id, name:c.name, icon:c.icon, ph:c.ph, color:'#5f3dc4', u:'こ', job:['🛍','ふくろに いれる'], cl:['なにに しますか？','おすすめは これです'], cu:['これは なんですか？','いくらですか？'], req:[], items:c.items.map(x=>({...x}))};
+}
+function shopIcon(s){ return s.ph && PH.has(s.ph) ? h('img',{class:'ic', src:PH.get(s.ph), alt:''}) : h('span',{class:'ic','aria-hidden':'true'}, s.icon); }
+
+/* ===== あそびの状態 ===== */
+let G=null;           // あそんでいる間の状態
+const V={screen:'home', prep:null, editor:null};
+const lvOf=()=>G?G.lv:DB.set.lv;
+const L=()=>LEVELS[lvOf()-1];
+const sumC=o=>Object.keys(o||{}).reduce((a,d)=>a+Number(d)*(o[d]||0),0);
+const cntC=o=>Object.values(o||{}).reduce((a,n)=>a+n,0);
+const money=n=>lvOf()===1 ? `${n}まい` : `${n}えん`;
+const dots=n=>n<=6 ? '●'.repeat(n) : `●×${n}`;
+function priceOf(it){ if(lvOf()===1) return it.c; if(G && G.adj[it.id]!=null) return G.adj[it.id]; return lvOf()===3 ? it.q : it.p; }
+const priceText=it=>lvOf()===1 ? dots(it.c) : `${priceOf(it)}えん`;
+const pname=id=>{ const p=DB.players.find(x=>x.id===id); return p?p.name:''; };
+const picon=id=>{ const p=DB.players.find(x=>x.id===id); return p?p.icon:'🙂'; };
+const shelf=()=>G.shop.items.filter(it=>G.shown[it.id]!==false);
+const itemById=id=>G.shop.items.find(it=>it.id===id);
+function lineItems(){ return Object.keys(G.sale.items).map(id=>({it:itemById(id), n:G.sale.items[id]})).filter(x=>x.it && x.n>0); }
+const subtotal=()=>lineItems().reduce((a,x)=>a+priceOf(x.it)*x.n,0);
+const total=()=>Math.max(0, subtotal()-(G.sale.disc||0));
+const wallet=()=>G.wallets[G.cust];
+function resolveLayout(){ const l=DB.set.layout; if(l!=='auto') return l; return Math.min(innerWidth,innerHeight)>=560 ? 'face' : 'turn'; }
+
+function newSale(){
+  const s={items:{}, phase:'shop', tray:{}, chg:{}, how:'cash', point:'', req:'', hap:null, disc:0, sold:'', no10:false, msg:{clerk:'',customer:''}, ok:{clerk:false,customer:false}, st:{clerk:'',customer:''}, hint:0, job:false};
+  if(DB.set.hap && Math.random()<0.25){
+    const its=shelf(); const lv=lvOf();
+    const opts=[];
+    if(its.length>2){ const it=rnd(its); opts.push({t:`${it.n}が うりきれ！ ほかの ものを すすめてね`, f:()=>{ s.sold=it.id; }}); }
+    if(lv>=2) opts.push({t:'きょうは セール！ ごうけいから 10えん びき', f:()=>{ s.disc=10; }});
+    // 10えんだまが ない（5えん・1えんで くふうできる レベル3だけ）
+    if(lv===3) opts.push({t:'おつりの 10えんだまが ない！ 5えんや 1えんで くふうしてね', f:()=>{ s.no10=true; }});
+    opts.push({t:'おきゃくさんが ならんでいるよ。てきぱき いこう！', f:()=>{}});
+    opts.push({t:'プレゼント ようです。ていねいに つつんでね', f:()=>{}});
+    const o=rnd(opts); o.f(); s.hap=o.t;
+  }
+  return s;
+}
+function startGame(p){
+  const shop=shopFull(p.shop); if(!shop) return;
+  const lay=resolveLayout();
+  G={shop, lv:p.lv, layout:lay, clerk:p.clerk, cust:p.cust, seatTop:p.cust, view:'clerk', handTo:null,
+    shown:{...p.shown}, adj:{...p.adj}, memo:[...p.memo], wallets:{}, cards:{}, start:{}, sales:[], sold:{}, count:0, charging:false};
+  for(const pl of DB.players){ G.wallets[pl.id]={...WALLET0[p.lv]}; G.cards[pl.id]=p.lv>=2?500:0; }
+  G.wallets[p.cust]={...p.wallet}; G.cards[p.cust]=p.card;
+  for(const pl of DB.players) G.start[pl.id]=sumC(G.wallets[pl.id])+G.cards[pl.id];
+  G.sale=newSale();
+  V.screen='play'; keepAwake(true); render();
+}
+
+/* ===== あそぶ操作 ===== */
+function setMsg(role, text, ok){ G.sale.msg[role]=text; G.sale.ok[role]=!!ok; }
+function clearMsg(){ G.sale.msg={clerk:'',customer:''}; }
+function owner(phase){ return phase==='pay'?'customer' : phase==='change'?'clerk' : null; }
+function goPhase(ph){
+  G.sale.phase=ph;
+  if(G.layout==='turn'){
+    let o=owner(ph);
+    if(ph==='thanks') o=G.sale.st.customer?'clerk':'customer';
+    if(o && o!==G.view) G.handTo=o;
+  }
+}
+function addItem(it){
+  if(G.sale.phase!=='shop') return;
+  if(G.sale.sold===it.id){ setMsg('clerk','うりきれです。ほかの ものを すすめよう'); SND.bubu(); render(); return; }
+  G.sale.items[it.id]=(G.sale.items[it.id]||0)+1; if(G.sale.point===it.id) G.sale.point='';
+  clearMsg(); (G.shop.beep?SND.pi:SND.tap)(); render();
+}
+function removeItem(id){ if(G.sale.phase!=='shop' && G.sale.phase!=='pay') return; const n=(G.sale.items[id]||0)-1; if(n>0) G.sale.items[id]=n; else delete G.sale.items[id]; if(!lineItems().length && G.sale.phase==='pay') goPhase('shop'); if(G.sale.phase==='pay'){ backTray(); } clearMsg(); SND.tap(); render(); }
+function pointItem(it){ if(G.sale.phase!=='shop') return; G.sale.point=G.sale.point===it.id?'':it.id; SND.tap(); render(); }
+function toPay(){
+  if(!lineItems().length){ setMsg('clerk','さきに しなものを えらんでね'); render(); return; }
+  clearMsg(); SND.chin(); G.charging=false; goPhase('pay'); render();
+}
+function backTray(){ const w=wallet(); for(const d of Object.keys(G.sale.tray)){ w[d]=(w[d]||0)+G.sale.tray[d]; } G.sale.tray={}; }
+function coinToTray(d){
+  const w=wallet(); if(!w[d]) return;
+  if(G.charging){ w[d]--; G.cards[G.cust]+=Number(d); SND.pi(); render(); return; }
+  if(G.sale.phase!=='pay') return;
+  w[d]--; G.sale.tray[d]=(G.sale.tray[d]||0)+1; clearMsg(); SND.coin(); render();
+}
+function trayBack(d){ if(G.sale.phase!=='pay' || !G.sale.tray[d]) return; G.sale.tray[d]--; if(!G.sale.tray[d]) delete G.sale.tray[d]; if(G.layout!=='two') wallet()[d]=(wallet()[d]||0)+1; SND.tap(); render(); }
+function recvCoin(d){ if(G.sale.phase!=='pay') return; G.sale.tray[d]=(G.sale.tray[d]||0)+1; clearMsg(); SND.coin(); render(); }
+function payCash(){
+  const T=total(), got=sumC(G.sale.tray);
+  if(!got){ setMsg('customer','おかねを おさらに のせてね'); render(); return; }
+  if(got<T){
+    const all=got+(G.layout==='two'?Infinity:sumC(wallet()));
+    const t=all<T ? `おかねが ${money(T-got)} たりないね。なにを もどすか そうだんしよう` : `あと ${money(T-got)} たりないよ`;
+    setMsg('customer',t); setMsg('clerk',t); SND.bubu(); render(); return;
+  }
+  G.sale.how='cash';
+  if(got===T){ G.sale.paid=got; setMsg('clerk','ちょうど！',true); setMsg('customer','ちょうど！',true); SND.chin(); finishPay(); return; }
+  if(lvOf()===1){ setMsg('customer',`${got-T}まい おおいよ。もどしてね`); setMsg('clerk',`${got-T}まい おおいよ`); SND.bubu(); render(); return; }
+  G.sale.paid=got; clearMsg(); SND.chin(); goPhase('change'); render();
+}
+function payCard(){
+  const T=total(), b=G.layout==='two'?Infinity:G.cards[G.cust];
+  if(b<T){ setMsg('customer',`ざんだかが たりないよ（のこり ${money(G.cards[G.cust])}）`); SND.bubu(); render(); return; }
+  backTray();
+  if(G.layout!=='two'){ G.cardFrom=G.cards[G.cust]; G.cards[G.cust]-=T; }
+  G.sale.how='card'; G.sale.paid=T; setMsg('customer',`ピッ！ のこり ${money(G.cards[G.cust])}`,true); setMsg('clerk','ピッ！ カードで はらって もらいました',true);
+  SND.pi(); setTimeout(SND.chin,180); finishPay();
+}
+function finishPay(){ G.sale.tray={}; goPhase('thanks'); render(); }
+const need=()=>G.sale.paid-total();
+function chgCoin(d){ if(G.sale.phase!=='change') return; if(G.sale.no10 && Number(d)===10){ setMsg('clerk','10えんだまが ないよ！ くふうしてね'); SND.bubu(); render(); return; } G.sale.chg[d]=(G.sale.chg[d]||0)+1; clearMsg(); SND.coin(); render(); }
+function chgBack(d){ if(G.sale.phase!=='change' || !G.sale.chg[d]) return; G.sale.chg[d]--; if(!G.sale.chg[d]) delete G.sale.chg[d]; SND.tap(); render(); }
+function giveChange(){
+  const n=need(), c=sumC(G.sale.chg);
+  if(c<n){ setMsg('clerk',`あと ${n-c}えん たりないよ`); SND.bubu(); render(); return; }
+  if(c>n){ setMsg('clerk',`${c-n}えん おおいよ`); SND.bubu(); render(); return; }
+  if(G.layout!=='two'){ const w=wallet(); for(const d of Object.keys(G.sale.chg)) w[d]=(w[d]||0)+G.sale.chg[d]; }
+  G.sale.chgAmt=c; G.sale.chg={};
+  setMsg('clerk','ぴったり！',true); setMsg('customer',`おつり ${c}えん もらったよ`,true); SND.ok(); finishPay();
+}
+function doJob(){ G.sale.job=true; SND.job(); setMsg('clerk',`${G.shop.job[0]} できた！`,true); render(); }
+function drawReq(){ G.sale.req=makeRequest(); SND.tap(); render(); }
+function makeRequest(){
+  const its=shelf(); const u=G.shop.u||'こ'; const lv=lvOf();
+  if(!its.length) return 'おすすめを ください';
+  const T=[];
+  const a=rnd(its), n=1+Math.floor(Math.random()*(lv===1?2:3));
+  T.push(`${a.n}を ${n}${u} ください`);
+  const cols=[...new Set(its.map(i=>i.col).filter(Boolean))];
+  if(cols.length) T.push(`${rnd(cols)} ものを ${1+Math.floor(Math.random()*2)}${u} ください`);
+  T.push(`いちばん やすい ものを 1${u} ください`, `ちがう しゅるいを 2${u} ください`);
+  if(lv===1) T.push('●が 3まいで かえる ものを ください');
+  else{ const mn=Math.min(...its.map(priceOf)); const bs=[100,200,300,500].filter(b=>b>=mn); if(bs.length) T.push(`${rnd(bs)}えんで かえる ものを ください`); }
+  for(const r of G.shop.req||[]) T.push(r);
+  if(G.memo.length) T.push('おつかいメモの ものを ください');
+  let t=rnd(T); if(t===G.sale.req && T.length>1) t=rnd(T);
+  return t;
+}
+function giveSticker(role, key){
+  if(G.sale.phase!=='thanks' || G.sale.st[role]) return;
+  G.sale.st[role]=key||'-'; SND.job();
+  const other=role==='clerk'?'customer':'clerk';
+  if(G.layout==='two' && role==='clerk') G.sale.st.customer='-';
+  if(G.sale.st[other]){ finishSale(); return; }
+  if(G.layout==='turn') G.handTo=other;
+  render();
+}
+function finishSale(){
+  const s=G.sale;
+  const r={t:Date.now(), shop:G.shop.name, icon:G.shop.icon, lv:G.lv, items:lineItems().map(x=>[x.it.n, x.it.e, x.n, priceOf(x.it)]),
+    total:total(), disc:s.disc||0, how:s.how, paid:s.paid||0, chg:s.chgAmt||0, clerk:pname(G.clerk), cust:pname(G.cust), s1:s.st.clerk, s2:s.st.customer};
+  for(const x of lineItems()) G.sold[x.it.id]=(G.sold[x.it.id]||0)+x.n;
+  G.sales.push(r); DB.hist.unshift(cleanReceipt(r)); DB.hist=DB.hist.slice(0,100);
+  const give=(pid,k)=>{ if(!k || k==='-') return; const o=DB.stk[pid]||(DB.stk[pid]={}); o[k]=(o[k]||0)+1; };
+  give(G.cust, s.st.clerk); give(G.clerk, s.st.customer);
+  save(); G.count++; G.receipt=r; s.phase='receipt'; G.handTo=null; SND.ok(); render();
+}
+function nextSale(swap){
+  if(swap){ const c=G.clerk; G.clerk=G.cust; G.cust=c; G.view='clerk'; G.count=0; }
+  G.sale=newSale(); G.receipt=null; G.cardFrom=null;
+  if(G.layout==='turn') G.view='clerk';
+  SND.tap(); render();
+}
+async function closeShop(){
+  if(!await ask('おみせを しめますか？','しめる')) return;
+  keepAwake(false); if(G.sale.phase==='pay') backTray();
+  V.screen='close'; render();
+}
+
+/* ===== あそぶ画面の部品 ===== */
+function coinEl(d, n, onTap, small){
+  const lv1=lvOf()===1;
+  const cls='coin d'+d+(lv1?' lv1':'')+(small?' small':'');
+  const label = lv1 ? '●' : (Number(d)===1000 ? [String(d), h('small',{},'おもちゃ')] : String(d));
+  return h(onTap?'button':'span',{class:cls, type:onTap?'button':null, tap:onTap||null, 'aria-label':lv1?'コイン':`${d}えん`}, label, n>1?h('span',{class:'x'},`×${n}`):null);
+}
+function coinsEl(o, onTap, small){
+  const ds=L().denoms.filter(d=>o[d]>0);
+  return h('div',{class:'coins'}, ds.map(d=>coinEl(d,o[d], onTap?()=>onTap(d):null, small)));
+}
+function trayEl(box){
+  const s=G.sale; let content, label;
+  if(s.phase==='pay'){ label='おさら'; content=coinsEl(s.tray, d=>trayBack(d), true); }
+  else if(s.phase==='change'){ label='おつり'; content=coinsEl(s.chg, d=>chgBack(d), true); }
+  else { label=`${G.shop.icon} ${G.shop.name}`; content=null; }
+  const sum = s.phase==='pay' ? sumC(s.tray) : s.phase==='change' ? sumC(s.chg) : 0;
+  return h('div',{class:'tray'+(box?' box':'')}, h('span',{class:'lb'}, label), content, sum?h('span',{class:'lb'}, `= ${money(sum)}`):null);
+}
+function linesFor(role){
+  const s=G.sale, ph=s.phase, T=total(), sh=G.shop;
+  if(role==='clerk'){
+    if(ph==='shop') return lineItems().length ? ['ほかに ございますか？', ...sh.cl] : ['いらっしゃいませ！','なにに しますか？'];
+    if(ph==='pay') return [`ぜんぶで ${money(T)}です`, sh.job[1]+'ね'];
+    if(ph==='change') return [`${money(s.paid)} おあずかり します`, `${money(need())}の おつりです`];
+    return ['ありがとう ございました！','また きてね'];
+  }
+  const p=s.point && itemById(s.point);
+  if(ph==='shop') return p ? [`${p.n}を ください`,'いくらですか？', ...sh.cu] : ['こんにちは！','これ ください', ...sh.cu];
+  if(ph==='pay') return lvOf()>=2 ? ['これで おねがいします','カードで おねがいします'] : ['これで おねがいします'];
+  if(ph==='change') return ['おつりを ください'];
+  return ['ありがとう！','また きます'];
+}
+function sayEl(role){
+  if(!DB.set.lines) return null;
+  const ls=linesFor(role);
+  return h('button',{class:'say', type:'button', tap:()=>speak(ls[0]), 'aria-label':`せりふ：${ls[0]}（おすと よみあげ）`},
+    h('span',{class:'sp','aria-hidden':'true'},'💬'),
+    h('span',{style:'min-width:0'}, h('span',{class:'t'}, ls[0]), ls.length>1?h('span',{class:'more'}, ls.slice(1,3).map(x=>h('span',{tap:e=>{ e.stopPropagation(); speak(x); }}, x))):null),
+    DB.set.speak?h('span',{class:'sp','aria-hidden':'true', style:'margin-left:auto'},'🔊'):null);
+}
+function headEl(role){
+  const pid=role==='clerk'?G.clerk:G.cust;
+  return h('div',{class:'shead'},
+    h('div',{class:'role'}, h('span',{class:'av'}, picon(pid)), pname(pid), h('span',{style:'font-size:11px'}, role==='clerk'?'てんいんさん':'おきゃくさん')),
+    sayEl(role) || h('div',{style:'flex:1'}));
+}
+function cardsRow(role){
+  const s=G.sale; const out=[];
+  if(s.hap && s.phase==='shop') out.push(h('div',{class:'hapcard'}, '⚡ ハプニング：', s.hap));
+  if(s.req && s.phase==='shop') out.push(h('div',{class:'reqcard'}, role==='clerk'?'🃏 おきゃくさんの おねがい：':'🃏 おねがいカード：', s.req));
+  const m=s.msg[role]; if(m) out.push(h('div',{class:'msg'+(s.ok[role]?' ok':'')}, m));
+  return out;
+}
+function tileEl(it, opts){
+  const n=G.sale.items[it.id]||0;
+  return h('button',{type:'button', class:'tile'+(opts.pt?' pt':'')+(G.sale.sold===it.id?' sold':''), tap:opts.onTap, 'aria-label':`${it.n} ${priceText(it)}`},
+    pic(it), h('span',{class:'nm'}, it.n), h('span',{class:'pr'}, priceText(it)),
+    opts.count && n ? h('span',{class:'cnt'}, n) : null, opts.pt ? h('span',{class:'finger','aria-hidden':'true'},'👆') : null);
+}
+function regEl(editable){
+  const li=lineItems();
+  return [h('ul',{class:'reg'}, li.length ? li.map(x=>h('li',{}, pic(x.it,'em'), h('span',{class:'nm'}, `${x.it.n} ×${x.n}`), h('b',{}, lvOf()===1?dots(priceOf(x.it)*x.n):`${priceOf(x.it)*x.n}えん`),
+      editable?h('button',{class:'minus', type:'button', tap:()=>removeItem(x.it.id), 'aria-label':`${x.it.n}を へらす`},'−'):null)) : h('li',{class:'hint'},'まだ ありません')),
+    G.sale.disc && li.length ? h('div',{class:'hint', style:'margin:0'}, `セール −${G.sale.disc}えん`) : null,
+    h('div',{class:'total'}, h('span',{},'ごうけい'), h('span',{class:'v'}, lvOf()===1 ? `${dots(total())}` : `${total()}えん`))];
+}
+function walletEl(tapable){
+  const w=wallet(); const lv=lvOf();
+  const box=h('div',{class:'col'}, h('h3',{}, '👛 おさいふ', h('span',{class:'r'}, `${money(sumC(w))}`)),
+    coinsEl(w, tapable?(d=>coinToTray(d)):null));
+  if(lv>=2){
+    const bal=G.cards[G.cust]; const from=G.cardFrom!=null?G.cardFrom:bal; const max=Math.max(1000,from,bal);
+    const bar=h('i',{style:`width:${Math.min(100,from/max*100)}%`});
+    if(G.cardFrom!=null){ requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.width=`${Math.min(100,bal/max*100)}%`; })); const g=G; setTimeout(()=>{ if(g) g.cardFrom=null; },1400); }
+    add(box, h('div',{class:'cardbal'}, h('span',{class:'pcard small'},'ピッと','カード'), h('span',{class:'bar'}, bar), h('b',{}, `${bal}えん`)));
+  }
+  return box;
+}
+function clerkBody(){
+  const s=G.sale, ph=s.phase, two=G.layout==='two';
+  if(ph==='shop'){
+    const its=shelf();
+    return h('div',{class:'cols'},
+      h('div',{class:'col w2'}, h('h3',{}, `${G.shop.icon} しょうひんだな`, h('span',{class:'r'},'タップで レジに いれる')),
+        h('div',{class:'tiles'}, its.map(it=>tileEl(it,{onTap:()=>addItem(it), count:true, pt:s.point===it.id})))),
+      h('div',{class:'col'}, h('h3',{},'🧾 レジ'), regEl(true),
+        h('div',{class:'fbrow'},
+          two ? h('button',{class:'fb sub', type:'button', tap:drawReq},'🃏 おねがいカード') : null,
+          lineItems().length && !s.job ? h('button',{class:'fb sub', type:'button', tap:doJob}, G.shop.job[0], G.shop.job[1]) : null,
+          h('button',{class:'fb', type:'button', tap:toPay, disabled:!lineItems().length}, '💴 おかいけい'))));
+  }
+  if(ph==='pay'){
+    const kids=[h('div',{class:'col'}, h('h3',{},'🧾 レジ'), regEl(true))];
+    if(two){
+      kids.push(h('div',{class:'col w2'}, h('h3',{},'うけとった おかねを タップ'),
+        h('div',{class:'coins'}, L().denoms.map(d=>coinEl(d,0,()=>recvCoin(d)))),
+        trayEl(true),
+        h('div',{class:'fbrow'}, h('button',{class:'fb', type:'button', tap:payCash},'うけとった'), lvOf()>=2?h('button',{class:'fb sub', type:'button', tap:payCard},'💳 カードで ピッ'):null)));
+    } else kids.push(h('div',{class:'col'}, h('div',{class:'wait'}, '⏳ おきゃくさんが はらうのを まってね'), G.layout==='turn'?null:h('div',{class:'hint', style:'text-align:center'},'おかねは まんなかの おさらに のるよ')));
+    return h('div',{class:'cols'}, kids);
+  }
+  if(ph==='change'){
+    const n=need(), lv=lvOf();
+    const info2 = lv===2 ? h('div',{class:'total'}, h('span',{},'おつりは'), h('span',{class:'v'}, `${n}えん`))
+      : h('div',{}, h('div',{class:'total'}, h('span',{},'おつりは いくら？'), h('span',{class:'v small'}, s.hint>=2?`${n}えん`:'？')),
+          h('button',{class:'fb sub', type:'button', tap:()=>{ s.hint=Math.min(2,s.hint+1); SND.tap(); render(); }}, s.hint===0?'💡 ヒント':s.hint===1?`${s.paid} − ${total()} = ？（もう1かい おすと こたえ）`:'こたえを みたよ'));
+    return h('div',{class:'cols'},
+      h('div',{class:'col'}, h('h3',{},'🧾 おかいけい'),
+        h('div',{class:'total'}, h('span',{},'ごうけい'), h('span',{class:'v small'}, `${total()}えん`)),
+        h('div',{class:'total'}, h('span',{},'おあずかり'), h('span',{class:'v small'}, `${s.paid}えん`)), info2),
+      h('div',{class:'col w2'}, h('h3',{},'🗄 おつりの ひきだし', h('span',{class:'r'},'タップで おつりを えらぶ')),
+        h('div',{class:'coins'}, L().denoms.filter(d=>d<1000 || n>=1000).map(d=>h('span',{style:s.no10&&d===10?'opacity:.3':''}, coinEl(d,0,()=>chgCoin(d))))),
+        G.layout==='face'?null:trayEl(true),
+        h('button',{class:'fb ok', type:'button', tap:giveChange}, `🤲 おつりを わたす（${sumC(s.chg)}えん）`)));
+  }
+  if(ph==='thanks') return stickerEl('clerk');
+  return receiptBlock('clerk');
+}
+function customerBody(){
+  const s=G.sale, ph=s.phase, lv=lvOf();
+  if(ph==='shop'){
+    const its=shelf();
+    const memo=G.memo.length ? h('div',{class:'col'}, h('h3',{},'📝 おつかいメモ'),
+      h('ul',{class:'memo'}, G.memo.map(id=>{ const it=itemById(id); if(!it) return null; const ok=(s.items[id]||0)>0; return h('li',{class:ok?'ok':''}, ok?'✅ ':'⬜ ', it.e+' '+it.n); }))) : null;
+    return h('div',{class:'cols'},
+      h('div',{class:'col w2'}, h('h3',{}, `${G.shop.icon} ${G.shop.name}の しなもの`, h('span',{class:'r'},'ほしい ものを ゆびさしてね')),
+        h('div',{class:'tiles'}, its.map(it=>tileEl(it,{onTap:()=>pointItem(it), pt:s.point===it.id})))),
+      h('div',{class:'col'}, h('h3',{},'🧺 かいものかご'), regEl(false),
+        h('div',{class:'fbrow'}, h('button',{class:'fb sub', type:'button', tap:drawReq},'🃏 おねがいカード'),
+          lv>=2 ? h('button',{class:'fb sub', type:'button', tap:()=>{ G.charging=!G.charging; SND.tap(); render(); }, 'aria-pressed':String(G.charging)}, G.charging?'✅ チャージを おわる':'💳 チャージ') : null),
+        G.charging ? h('div',{class:'hint', style:'margin:0'},'おさいふの おかねを タップすると カードに はいるよ') : null),
+      memo, walletEl(G.charging));
+  }
+  if(ph==='pay'){
+    return h('div',{class:'cols'},
+      h('div',{class:'col'}, h('h3',{},'🧺 かいもの'), regEl(false)),
+      h('div',{class:'col w2'}, h('h3',{},'👛 おさいふの おかねを タップして おさらに のせてね'),
+        G.layout==='face'?null:trayEl(true),
+        h('div',{class:'fbrow'}, h('button',{class:'fb', type:'button', tap:payCash},'💴 はらう'),
+          lv>=2 ? h('button',{class:'fb sub', type:'button', tap:payCard}, h('span',{class:'pcard small'},'ピッと','カード'), 'で はらう') : null)),
+      walletEl(true));
+  }
+  if(ph==='change') return h('div',{class:'cols'}, h('div',{class:'col'}, h('div',{class:'wait'}, '⏳ おつりを まってね'), h('div',{class:'total'}, h('span',{},'わたした おかね'), h('span',{class:'v small'}, `${s.paid}えん`))), walletEl(false));
+  if(ph==='thanks') return stickerEl('customer');
+  return receiptBlock('customer');
+}
+function stickerEl(role){
+  const s=G.sale; const other=role==='clerk'?G.cust:G.clerk;
+  if(s.st[role]) return h('div',{class:'cols'}, h('div',{class:'col'}, h('div',{class:'wait'}, '✨ シールを おくったよ。あいての シールを まってね')), role==='customer'&&G.layout!=='two'?walletEl(false):null);
+  return h('div',{class:'cols'}, h('div',{class:'col w2'}, h('h3',{}, `💐 ${pname(other)}さんに ありがとうシールを おくろう`),
+    h('div',{class:'stk'}, STK.map(([k,e,n])=>h('button',{type:'button', tap:()=>giveSticker(role,k)}, h('span',{class:'e'},e), n))),
+    h('button',{class:'btn small ghost', tap:()=>giveSticker(role,'-')},'こんかいは おくらない')),
+    role==='customer'?walletEl(false):null);
+}
+function receiptEl(r){
+  const lv1=r.lv===1, m=n=>lv1?`●${n}`:`${n}えん`;
+  return h('div',{class:'receipt'},
+    h('div',{class:'c'}, h('b',{}, `${r.icon} ${r.shop}`)), h('div',{class:'c'}, new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})),
+    h('hr'), r.items.map(x=>h('div',{class:'l'}, h('span',{}, `${x[1]} ${x[0]} ×${x[2]}`), h('span',{}, m(x[3]*x[2])))),
+    r.disc?h('div',{class:'l'}, h('span',{},'セール'), h('span',{}, `−${r.disc}えん`)):null,
+    h('hr'), h('div',{class:'l'}, h('b',{},'ごうけい'), h('b',{}, m(r.total))),
+    h('div',{class:'l'}, h('span',{}, r.how==='card'?'ピッとカード':'おあずかり'), h('span',{}, m(r.paid))),
+    r.how==='cash'?h('div',{class:'l'}, h('span',{},'おつり'), h('span',{}, m(r.chg))):null,
+    h('hr'), h('div',{}, `てんいん：${r.clerk}　おきゃく：${r.cust}`),
+    h('div',{}, stkName(r.s1)?`🌟 ${r.cust}さんへ：${stkName(r.s1)}`:'', ' ', stkName(r.s2)?`🌟 ${r.clerk}さんへ：${stkName(r.s2)}`:''),
+    h('div',{class:'c'}, '〜 ありがとう ございました 〜'));
+}
+function stkName(k){ const s=STK.find(x=>x[0]===k); return s?`${s[1]}${s[2]}`:''; }
+function receiptBlock(role){
+  const due=DB.set.swap && G.count>0 && G.count%DB.set.swap===0 && G.layout!=='two';
+  const btns=due
+    ? [h('button',{class:'fb', type:'button', tap:()=>nextSale(true)},'🔄 やくを こうたい しよう！'), h('button',{class:'fb sub', type:'button', tap:()=>nextSale(false)},'このまま つづける')]
+    : [h('button',{class:'fb', type:'button', tap:()=>nextSale(false)}, role==='clerk'?'▶ つぎの おきゃくさん':'▶ また かう'),
+       G.layout!=='two'?h('button',{class:'fb sub', type:'button', tap:()=>nextSale(true)},'🔄 こうたい'):null];
+  return h('div',{class:'cols'}, h('div',{class:'col'}, receiptEl(G.receipt)),
+    h('div',{class:'col'}, due?h('div',{class:'wait', style:'color:var(--accent)'}, `${G.count}かい おかいけい したよ！ こんどは やくを こうたい しよう`):null,
+      role==='customer'&&G.layout!=='two' ? h('div',{class:'total'}, h('span',{},'のこりの おかね'), h('span',{class:'v small'}, money(sumC(wallet())))) : null,
+      role==='customer'&&G.layout!=='two'&&lvOf()>=2 ? h('div',{class:'total'}, h('span',{},'カードの のこり'), h('span',{class:'v small'}, `${G.cards[G.cust]}えん`)) : null,
+      h('div',{class:'fbrow'}, btns),
+      role==='clerk'?h('button',{class:'btn small', tap:closeShop},'🏁 おみせを しめる'):null));
+}
+function sideEl(role){
+  return h('section',{class:'side '+role, 'aria-label':role==='clerk'?'てんいんさんの がめん':'おきゃくさんの がめん'},
+    headEl(role), cardsRow(role), role==='clerk'?clerkBody():customerBody());
+}
+function hintBtn(){ return DB.set.hint ? h('button',{class:'ico', type:'button', 'aria-label':'おとなへの ヒント', onclick:()=>info(rnd(HINTS),'💡 おとなへの声かけヒント')},'💡') : null; }
+function renderPlay(){
+  const lay=G.layout;
+  let root;
+  if(lay==='face'){
+    const topRole=G.seatTop===G.clerk?'clerk':'customer', botRole=topRole==='clerk'?'customer':'clerk';
+    root=h('div',{class:'play face'},
+      h('div',{class:'half top'}, sideEl(topRole)),
+      h('div',{class:'strip'}, hintBtn(), trayEl(false), h('button',{class:'ico', type:'button', 'aria-label':'おみせを しめる', onclick:closeShop},'✕')),
+      h('div',{class:'half'}, sideEl(botRole)));
+  } else {
+    const role=lay==='two'?'clerk':G.view;
+    root=h('div',{class:'play '+lay},
+      h('div',{class:'turnbar'},
+        lay==='turn' ? h('div',{class:'seg'}, [['clerk','🧑‍🍳 てんいんさん'],['customer','🛍 おきゃくさん']].map(([r,l])=>h('button',{type:'button','aria-pressed':String(G.view===r), onclick:()=>{ G.view=r; render(); }}, l)))
+          : h('b',{style:'flex:1'}, `${G.shop.icon} ${G.shop.name}（レジ）`),
+        hintBtn(), h('button',{class:'ico', type:'button', 'aria-label':'おみせを しめる', onclick:closeShop},'✕')),
+      h('div',{class:'half'}, sideEl(role)));
+    if(lay==='turn' && G.handTo){
+      const to=G.handTo, pid=to==='clerk'?G.clerk:G.cust;
+      add(root, h('div',{class:'overlay'}, h('div',{class:'in'}, h('div',{class:'big'}, '📱➡️'+picon(pid)),
+        h('p',{}, `${pname(pid)}さん（${to==='clerk'?'てんいんさん':'おきゃくさん'}）に わたしてね`),
+        h('button',{class:'fb', type:'button', onclick:()=>{ G.view=to; G.handTo=null; render(); }},'うけとった！'))));
+    }
+  }
+  return root;
+}
+
+/* ===== ホーム ===== */
+function headerEl(title, back){
+  return h('header',{}, h('div',{class:'wrap top'},
+    back?h('button',{class:'btn small', onclick:back, 'aria-label':'もどる'},'◀'):null,
+    h('h1',{}, title), h('span',{class:'secure', title:'外部と通信しません。データはこの端末の中だけに保存されます'}, '🔒', h('span',{class:'t'},' 外部通信なし・データはこの端末だけ'))));
+}
+function footerEl(){
+  const f=h('footer',{}, `おみせやさんごっこ v${VERSION}　外部通信なし・データはこの端末のみ`);
+  if(PROMO.url && /^https:\/\//.test(PROMO.url)) add(f,'　', h('a',{href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label));
+  return f;
+}
+function longPress(onFire){
+  let t=null;
+  return {onpointerdown:()=>{ clearTimeout(t); t=setTimeout(()=>{ t=null; onFire(); },700); }, onpointerup:()=>{ if(t){ clearTimeout(t); t=null; toast('おとなの せっていは ながおし してね'); } }, onpointerleave:()=>{ clearTimeout(t); t=null; }, oncontextmenu:e=>e.preventDefault(),
+    onkeydown:e=>{ if(e.key==='Enter'){ e.preventDefault(); onFire(); } }};
+}
+function renderHome(){
+  const f=document.createDocumentFragment();
+  add(f, headerEl('🏪 おみせやさんごっこ'));
+  const m=h('main',{class:'wrap'});
+  add(m, h('section',{class:'card'}, h('h2',{},'レベルを えらぶ'),
+    h('div',{class:'levels'}, LEVELS.map(l=>h('button',{type:'button', class:'lv','aria-pressed':String(DB.set.lv===l.id), onclick:()=>{ DB.set.lv=l.id; save(); render(); }},
+      h('b',{}, `${l.id}. ${l.name}`), h('span',{}, l.age), h('span',{}, l.note))))));
+  add(m, h('section',{class:'card'}, h('h2',{},'どの おみせで あそぶ？'),
+    h('div',{class:'shops'},
+      SHOPS.map(s=>h('button',{type:'button', class:'shop', style:`background:${s.color}`, onclick:()=>openPrep(s.id)}, h('span',{class:'ic','aria-hidden':'true'}, s.icon), s.name)),
+      DB.custom.map(s=>h('button',{type:'button', class:'shop', style:'background:#5f3dc4', onclick:()=>{ if(!s.items.length){ openEditor(s.id,true); return; } openPrep(s.id); }}, shopIcon(s), s.name, h('span',{class:'sub'},'おうちのおみせ'))),
+      h('button',{type:'button', class:'shop add', onclick:()=>newCustom(true)}, h('span',{class:'ic','aria-hidden':'true'},'📷'), 'おうちの おみせを つくる', h('span',{class:'sub', style:'opacity:1'},'しゃしんで しなものを')))));
+  add(m, h('section',{class:'card'}, h('h2',{},'あそびかた（どこに おく？）'),
+    h('div',{class:'seg'}, [['auto','じどう'],['face','むかいあわせ'],['turn','こうたい'],['two','2だい（レジ）']].map(([v,l])=>h('button',{type:'button','aria-pressed':String(DB.set.layout===v), onclick:()=>{ DB.set.layout=v; save(); render(); }}, l))),
+    h('p',{class:'hint'}, ({auto:'タブレットなら「むかいあわせ」、スマホなら「こうたい」に なります。', face:'タブレットを よこにして ふたりの あいだに おきます。がめんの うえはんぶんが さかさまに なって、むこうの ひとに むきます。', turn:'1だいを てんいんさんと おきゃくさんで わたしあって あそびます。', two:'この たんまつを レジに して、もう1だいで「おさいふだけ」を ひらきます。'})[DB.set.layout]),
+    h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>{ V.screen='wallet'; render(); }},'👛 おさいふだけ（2だいめ）'))));
+  add(m, h('div',{class:'row', style:'justify-content:center;margin:8px 0'},
+    h('button',{class:'btn', onclick:()=>{ V.screen='records'; render(); }},'📒 きろく・シールちょう'),
+    h('button',{class:'btn', onclick:()=>{ V.screen='help'; render(); }},'❓ おとなの かたへ'),
+    h('button',{class:'btn', ...longPress(()=>{ V.screen='settings'; render(); })},'⚙️ せってい（ながおし）')));
+  add(m, h('section',{class:'card promo'}, h('h2',{},'🍽 レストラン・いんさつキット・えいご（こうきのうばん）'),
+    h('p',{class:'hint'},'ちゅうもんを うけて つくる レストランや おすしやさん、プリンターで つくる おもちゃの おかね・ねふだ・かんばん、えいごの せりふの はんを じゅんびしています。'),
+    PROMO.url && /^https:\/\//.test(PROMO.url) ? h('a',{class:'btn small', href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label) : h('span',{class:'hint'},'じゅんびちゅう')));
+  add(m, footerEl());
+  add(f, m);
+  return f;
+}
+
+/* ===== じゅんび ===== */
+function openPrep(shopId){
+  const shop=shopFull(shopId); if(!shop) return;
+  const lv=DB.set.lv;
+  const pl=DB.players;
+  V.prep={shop:shopId, lv, clerk:(pl[1]||pl[0]).id, cust:pl[0].id, shown:{}, adj:{}, memo:[], wallet:{...WALLET0[lv]}, card:lv>=2?500:0};
+  V.screen='prep'; render(); window.scrollTo(0,0);
+}
+function renderPrep(){
+  const P=V.prep; const shop=shopFull(P.shop); if(!shop){ V.screen='home'; return renderHome(); }
+  const lv=P.lv; const lvObj=LEVELS[lv-1];
+  const pr=it=>lv===1?it.c:(P.adj[it.id]!=null?P.adj[it.id]:lv===3?it.q:it.p);
+  const f=document.createDocumentFragment();
+  add(f, headerEl(`${shop.icon} ${shop.name}の じゅんび`, ()=>{ V.screen='home'; render(); }));
+  const m=h('main',{class:'wrap'});
+  const lay=resolveLayout();
+  add(m, h('p',{class:'hint'}, `レベル${lv}「${lvObj.name}」　`, lay==='face'?'タブレットを よこにして、ふたりの あいだに おいてね。おきゃくさんは むこうがわです。':lay==='turn'?'1だいを わたしあって あそびます。':'この たんまつが レジに なります。おきゃくさんは もう1だいで「おさいふだけ」を ひらいてね。'));
+  const pick=(key,label)=>h('div',{}, h('div',{class:'lbl'}, label), h('div',{class:'chips'}, DB.players.map(p=>h('button',{type:'button', class:'chip','aria-pressed':String(P[key]===p.id), onclick:()=>{ const o=key==='clerk'?'cust':'clerk'; if(P[o]===p.id) P[o]=P[key]; P[key]=p.id; render(); }}, p.icon, p.name))));
+  add(m, h('section',{class:'card'}, h('h2',{},'1. だれが なにに なる？'), pick('clerk','🧑‍🍳 てんいんさん'), pick('cust','🛍 おきゃくさん'),
+    h('p',{class:'hint'}, `${DB.set.swap?`${DB.set.swap}かい おかいけい したら、やくの こうたいを よびかけます。`:''}なまえは「せってい」で かえられます。`)));
+  if(!shop.items.length) add(m, h('p',{class:'notice'},'しなものが ありません。「せってい」で ふやしてね。'));
+  add(m, h('section',{class:'card'}, h('h2',{},'2. おみせに ならべる しなもの'), h('p',{class:'hint'}, lv===1?'タップで ならべる・しまうを きりかえ。':'タップで ならべる・しまうを きりかえ。「−」「＋」で ねだんを かえられます（ねふだ）。'),
+    h('div',{class:'tiles'}, shop.items.map(it=>{
+      const on=P.shown[it.id]!==false; const step=lv===3?1:10;
+      return h('div',{class:'tile'+(on?' on':' off'), role:'button', tabindex:'0', 'aria-pressed':String(on), onclick:e=>{ if(e.target.closest('.stepper')) return; P.shown[it.id]=!on; render(); }},
+        pic(it), h('span',{class:'nm'}, it.n), h('span',{class:'pr'}, lv===1?dots(it.c):`${pr(it)}えん`),
+        lv>=2?h('span',{class:'stepper'}, h('button',{type:'button','aria-label':'ねさげ', onclick:()=>{ P.adj[it.id]=Math.max(step,pr(it)-step); render(); }},'−'), h('button',{type:'button','aria-label':'ねあげ', onclick:()=>{ P.adj[it.id]=Math.min(9990,pr(it)+step); render(); }},'＋')):null);
+    }))));
+  const w=P.wallet;
+  add(m, h('section',{class:'card'}, h('h2',{}, `3. ${pname(P.cust)}さんの おさいふ`), h('p',{class:'hint'},'おとなが おこづかいを わたす つもりで いれてね。'),
+    lvObj.denoms.map(d=>h('div',{class:'wrow'}, coinEl(d,0,null), h('span',{class:'grow'}, lv===1?'コイン':`${d}えん`),
+      h('button',{class:'btn small', 'aria-label':'へらす', onclick:()=>{ w[d]=Math.max(0,(w[d]||0)-1); render(); }},'−'), h('span',{class:'n'}, w[d]||0), h('button',{class:'btn small','aria-label':'ふやす', onclick:()=>{ w[d]=Math.min(30,(w[d]||0)+1); render(); }},'＋'))),
+    h('div',{class:'row', style:'margin-top:8px'}, h('b',{class:'grow'}, `ぜんぶで ${lv===1?`${cntC(w)}まい`:`${sumC(w)}えん`}`), h('button',{class:'btn small', onclick:()=>{ P.wallet={...WALLET0[lv]}; render(); }},'きほんに もどす')),
+    lv>=2 ? h('div',{class:'row', style:'margin-top:10px'}, h('span',{class:'pcard'},'ピッと','カード'), h('span',{class:'grow'}, `ざんだか ${P.card}えん`),
+      h('button',{class:'btn small', onclick:()=>{ P.card=Math.max(0,P.card-100); render(); }},'−100'), h('button',{class:'btn small', onclick:()=>{ P.card=Math.min(5000,P.card+100); render(); }},'＋100')) : null,
+    lv>=2 ? h('p',{class:'hint'},'あそびの とちゅうでも、おさいふの おかねを カードに「チャージ」できます。') : null));
+  add(m, h('section',{class:'card'}, h('h2',{},'4. おつかいメモ（なくても OK）'), h('p',{class:'hint'},'たのまれた ものを 3つまで えらべます。かったら ✅ が つきます。'),
+    h('div',{class:'chips'}, shop.items.filter(it=>P.shown[it.id]!==false).map(it=>h('button',{type:'button', class:'chip','aria-pressed':String(P.memo.includes(it.id)), onclick:()=>{ if(P.memo.includes(it.id)) P.memo=P.memo.filter(x=>x!==it.id); else if(P.memo.length<3) P.memo.push(it.id); else toast('3つまでです'); render(); }}, it.e, it.n)))));
+  add(m, h('div',{class:'sticky'}, h('button',{class:'btn big primary', disabled:!shop.items.some(it=>P.shown[it.id]!==false)||P.clerk===P.cust, onclick:()=>{ ac(); startGame(P); }},'🏪 おみせを ひらく')));
+  add(f, m);
+  return f;
+}
+
+/* ===== おみせを しめたあと ===== */
+function renderClose(){
+  const f=document.createDocumentFragment();
+  add(f, headerEl('🏁 きょうの おみせ'));
+  const m=h('main',{class:'wrap'});
+  const sales=G.sales; const lv=G.lv; const mm=n=>lv===1?`●${n}まい`:`${n}えん`;
+  const best=Object.entries(G.sold).sort((a,b)=>b[1]-a[1])[0];
+  const bi=best && itemById(best[0]);
+  const byClerk={}; for(const r of sales){ byClerk[r.clerk]=(byClerk[r.clerk]||0)+r.total; }
+  add(m, h('section',{class:'card'}, h('h2',{}, `${G.shop.icon} ${G.shop.name}の うりあげ`),
+    sales.length ? [h('p',{style:'font-size:28px;font-weight:900;margin:4px 0;color:var(--accent)'}, mm(sales.reduce((a,r)=>a+r.total,0))),
+      h('p',{}, `おかいけい ${sales.length}かい`), bi?h('p',{}, `いちばん うれたのは ${bi.e} ${bi.n}（${best[1]}${G.shop.u||'こ'}）`):null,
+      Object.keys(byClerk).length>1 ? h('p',{class:'hint'}, Object.entries(byClerk).map(([n,v])=>`${n}さん：${mm(v)}`).join('　')) : null]
+      : h('p',{class:'hint'},'きょうは おかいけいが ありませんでした')));
+  add(m, h('section',{class:'card'}, h('h2',{},'👛 おさいふ'),
+    DB.players.filter(p=>G.start[p.id]!=null && sales.some(r=>r.cust===p.name)).map(p=>{ const now=sumC(G.wallets[p.id])+G.cards[p.id]; const used=sales.filter(r=>r.cust===p.name).reduce((a,r)=>a+r.total,0);
+      return h('p',{}, `${p.icon} ${p.name}さん：つかった おかね ${mm(used)} ／ のこり ${mm(now)}${lv>=2&&G.cards[p.id]?`（カード ${G.cards[p.id]}えん）`:''}`); }),
+    !sales.length?h('p',{class:'hint'},'—'):null));
+  add(m, h('div',{class:'row', style:'justify-content:center;margin:12px 0'},
+    h('button',{class:'btn big primary', onclick:()=>{ const id=G.shop.id; G=null; openPrep(id); }},'🔁 もういちど'),
+    h('button',{class:'btn big', onclick:()=>{ G=null; V.screen='home'; render(); }},'🏠 ホームへ')));
+  add(m, footerEl()); add(f,m);
+  return f;
+}
+
+/* ===== きろく ===== */
+function renderRecords(){
+  const f=document.createDocumentFragment();
+  add(f, headerEl('📒 きろく・シールちょう', ()=>{ V.screen='home'; render(); }));
+  const m=h('main',{class:'wrap'});
+  add(m, h('section',{class:'card'}, h('h2',{},'🌟 ありがとうシールちょう'),
+    DB.players.map(p=>{ const o=DB.stk[p.id]||{}; const n=Object.values(o).reduce((a,b)=>a+b,0);
+      return h('div',{style:'margin:8px 0'}, h('b',{}, `${p.icon} ${p.name}さん（${n}まい）`),
+        h('div',{class:'stbook', style:'margin-top:4px'}, n ? STK.filter(([k])=>o[k]).map(([k,e,name])=>h('span',{}, `${e} ${name} ×${o[k]}`)) : h('span',{class:'hint'},'まだ ありません'))); })));
+  add(m, h('section',{class:'card'}, h('h2',{}, `🧾 レシート（さいきん ${Math.min(30,DB.hist.length)}まい）`),
+    DB.hist.length ? DB.hist.slice(0,30).map(r=>h('div',{class:'rcpt'}, h('div',{}, `${r.icon} ${r.shop}　${r.items.map(x=>x[1]+'×'+x[2]).join(' ')}`),
+      h('div',{class:'m'}, `${new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}　ごうけい ${r.lv===1?'●'+r.total:r.total+'えん'}（${r.how==='card'?'カード':'げんきん'}）　てんいん：${r.clerk}／おきゃく：${r.cust}`)))
+      : h('p',{class:'hint'},'まだ ありません')));
+  add(m, footerEl()); add(f,m);
+  return f;
+}
+
+/* ===== おさいふだけ（2だいめ用） ===== */
+function W(){ if(!DB.wal || DB.wal.lv!==DB.set.lv) DB.wal={lv:DB.set.lv, coins:{...WALLET0[DB.set.lv]}, card:DB.set.lv>=2?500:0}; return DB.wal; }
+const WV={tray:{}, mode:'pay', amt:''};
+function renderWallet(){
+  const w=W(); const lv=w.lv; const lvObj=LEVELS[lv-1];
+  const mm=n=>lv===1?`${n}まい`:`${n}えん`;
+  const coinsOf=(o,fn)=>h('div',{class:'coins'}, lvObj.denoms.filter(d=>o[d]>0).map(d=>coinEl2(d,o[d],fn?()=>fn(d):null,lv)));
+  const f=document.createDocumentFragment();
+  add(f, headerEl('👛 おさいふ（2だいめ）', ()=>{ WV.tray={}; V.screen='home'; render(); }));
+  const m=h('main',{class:'wrap'});
+  add(m, h('p',{class:'hint'},'てんいんさんの たんまつは「2だい（レジ）」で あそびます。ねだんを きいて、ここから はらってね。'));
+  add(m, h('section',{class:'card'}, h('h2',{}, `おさいふ　${mm(sumC(w.coins))}`), h('p',{class:'hint'}, WV.mode==='charge'?'タップすると カードに チャージ':'タップで「だす おかね」に のせる'),
+    coinsOf(w.coins, d=>{ w.coins[d]--; if(WV.mode==='charge'){ w.card+=Number(d); SND.pi(); } else { WV.tray[d]=(WV.tray[d]||0)+1; SND.coin(); } save(); render(); })));
+  add(m, h('section',{class:'card'}, h('h2',{}, `だす おかね　${mm(sumC(WV.tray))}`),
+    sumC(WV.tray)?coinsOf(WV.tray, d=>{ WV.tray[d]--; w.coins[d]++; SND.tap(); save(); render(); }):h('p',{class:'hint'},'まだ ありません'),
+    h('div',{class:'row', style:'margin-top:8px'},
+      h('button',{class:'btn primary', disabled:!sumC(WV.tray), onclick:()=>{ WV.tray={}; SND.chin(); toast('はらったよ'); render(); }},'💴 はらった（てんいんさんに わたした）'))));
+  add(m, h('section',{class:'card'}, h('h2',{},'おつりを もらった'), h('p',{class:'hint'},'もらった おかねを タップ'),
+    h('div',{class:'coins'}, lvObj.denoms.map(d=>coinEl2(d,0,()=>{ w.coins[d]=(w.coins[d]||0)+1; SND.coin(); save(); render(); },lv)))));
+  if(lv>=2) add(m, h('section',{class:'card'}, h('h2',{}, h('span',{class:'pcard', style:'display:inline-flex;vertical-align:middle;margin-right:8px'},'ピッと','カード'), `ざんだか ${w.card}えん`),
+    h('div',{class:'row'}, h('input',{type:'number', inputmode:'numeric', min:'1', placeholder:'ねだん', value:WV.amt, style:'width:120px', oninput:e=>{ WV.amt=e.target.value; }}), 'えん',
+      h('button',{class:'btn primary', onclick:()=>{ const a=int(WV.amt,1,99999,0); if(!a){ toast('ねだんを いれてね'); return; } if(a>w.card){ SND.bubu(); toast(`ざんだかが たりないよ（のこり ${w.card}えん）`); return; } w.card-=a; WV.amt=''; SND.pi(); save(); render(); toast(`ピッ！ のこり ${w.card}えん`); }},'ピッ'),
+      h('button',{class:'btn', 'aria-pressed':String(WV.mode==='charge'), onclick:()=>{ WV.mode=WV.mode==='charge'?'pay':'charge'; render(); }}, WV.mode==='charge'?'✅ チャージを おわる':'💳 チャージ'))));
+  add(m, h('div',{class:'row', style:'justify-content:center'}, h('button',{class:'btn small', onclick:async()=>{ if(!await ask('おさいふを はじめの ときに もどしますか？','もどす')) return; DB.wal=null; WV.tray={}; save(); render(); }},'はじめに もどす')));
+  add(m, footerEl()); add(f,m);
+  return f;
+}
+function coinEl2(d,n,fn,lv){ const g=G; G={lv}; try{ return coinEl(d,n,fn); } finally { G=g; } }
+
+/* ===== おとなの かたへ ===== */
+function renderHelp(){
+  const f=document.createDocumentFragment();
+  add(f, headerEl('❓ おとなの かたへ', ()=>{ V.screen='home'; render(); }));
+  const m=h('main',{class:'wrap'});
+  add(m, h('section',{class:'card'}, h('h2',{},'このアプリのねらい'),
+    h('p',{},'親子が「店員」と「お客さん」に分かれて、ことばとお金のやりとりをする道具です。画面は進行役と計算係に徹し、話すのは人どうしです。'),
+    h('ul',{}, h('li',{},'「いらっしゃいませ」「これください」「ありがとう」を言い合う'), h('li',{},'値段を見て払う。足りる・足りないを知る。払うとお金が減る'),
+      h('li',{},'店員になって、おつりを自分で考えて渡す（レベル3）'), h('li',{},'カードで払っても残高が減っていくことを目で見る'), h('li',{},'役を交代して、売る側・買う側の両方の気持ちを知る'))));
+  add(m, h('section',{class:'card'}, h('h2',{},'あそびかた'),
+    h('ol',{}, h('li',{},'レベルとお店を選ぶ'), h('li',{},'じゅんび：店員とお客さんを決め、並べる品物・値段、お客さんのおさいふ（おこづかい）を決める'),
+      h('li',{},'お客さんは品物を指さし（タップ）、店員は品物をレジに入れる'), h('li',{},'店員が「おかいけい」→ お客さんはお金をおさらにのせて「はらう」（またはピッとカード）'),
+      h('li',{},'おつりがあれば、店員がひきだしからおつりを選んで渡す'), h('li',{},'おたがいに「ありがとうシール」を贈る → レシート'), h('li',{},'何回か会計したら役を交代'))));
+  add(m, h('section',{class:'card'}, h('h2',{},'3つのモード'),
+    h('ul',{}, h('li',{}, h('b',{},'むかいあわせ：'),'タブレットを横にして二人の間に置きます。上半分は上下さかさまに表示され、向かいの人から読めます。まんなかの「おさら」でお金を受け渡します。'),
+      h('li',{}, h('b',{},'こうたい：'),'スマホ1台を渡し合います。渡す番になると「〇〇さんにわたしてね」と出ます。'),
+      h('li',{}, h('b',{},'2だい：'),'1台をレジ、もう1台を「おさいふだけ」にします。2台はつながっていないので、金額を口で伝え合います。'))));
+  add(m, h('section',{class:'card'}, h('h2',{},'💡 声かけのヒント'), h('ul',{}, HINTS.map(x=>h('li',{},x)))));
+  add(m, h('section',{class:'card'}, h('h2',{},'🔒 安心のために'),
+    h('ul',{}, h('li',{},'外部と一切通信しません（ブラウザの機能で通信を禁止しています）。広告・課金・アカウントはありません'),
+      h('li',{},'名前・記録・品物の写真は、この端末のブラウザの中だけに保存されます'),
+      h('li',{},'画面のお金は、本物のお金に似せないデザインにしています（大きな数字だけ。千円は「おもちゃ」と表示）'),
+      h('li',{},'「ピッとカード」は架空のカードで、実在の決済サービスとは関係ありません'),
+      h('li',{},'せっていは、子どもが誤って変えないよう「ながおし」で開きます'))));
+  add(m, footerEl()); add(f,m);
+  return f;
+}
+
+/* ===== せってい ===== */
+function renderSettings(){
+  const f=document.createDocumentFragment();
+  add(f, headerEl('⚙️ せってい', ()=>{ V.screen='home'; render(); }));
+  const m=h('main',{class:'wrap'});
+  const S=DB.set;
+  add(m, h('section',{class:'card'}, h('h2',{},'🙂 あそぶ ひと（4にんまで）'),
+    DB.players.map(p=>h('div',{class:'row', style:'margin:6px 0'},
+      h('select',{'aria-label':`${p.name}の アイコン`, onchange:e=>{ p.icon=e.target.value; save(); }}, ICONS.map(i=>h('option',{value:i, selected:p.icon===i}, i))),
+      h('input',{type:'text', class:'grow', maxlength:'10', value:p.name, 'aria-label':'なまえ', onchange:e=>{ const n=e.target.value.trim(); if(n){ p.name=n; save(); toast('ほぞんしました'); } else e.target.value=p.name; }}),
+      DB.players.length>2?h('button',{class:'btn small ghost', 'aria-label':`${p.name}を けす`, onclick:async()=>{ if(!await ask(`「${p.name}」を けしますか？`,'けす',{danger:true})) return; DB.players=DB.players.filter(x=>x!==p); save(); render(); }},'✕'):null)),
+    DB.players.length<4?h('button',{class:'btn small', onclick:()=>{ DB.players.push({id:uid(), name:`ひと${DB.players.length+1}`, icon:ICONS[DB.players.length+3]}); save(); render(); }},'＋ ふやす'):null));
+  const sw=(k,label,sub)=>h('label',{class:'sw'}, h('input',{type:'checkbox', checked:S[k], onchange:e=>{ S[k]=e.target.checked; save(); }}), h('span',{}, label, sub?h('span',{class:'hint', style:'display:block;margin:0'}, sub):null));
+  add(m, h('section',{class:'card'}, h('h2',{},'🎮 あそびの せってい'),
+    sw('lines','💬 せりふカードを だす','いま いう ことばを がめんに だします。なれたら けしても OK'),
+    sw('speak','🔊 せりふを よみあげる','せりふカードを おすと、たんまつの こえで よみあげます'),
+    sw('sound','🔔 こうかおん'),
+    sw('hap','⚡ ハプニングカード','ときどき「うりきれ」「セール」などが おきます'),
+    sw('hint','💡 おとなへの ヒント','あそぶ がめんに 💡ボタンを だします'),
+    h('div',{class:'lbl'},'やくを こうたいする めやす'),
+    h('div',{class:'seg'}, [[2,'2かい'],[3,'3かい'],[5,'5かい'],[0,'よびかけない']].map(([v,l])=>h('button',{type:'button','aria-pressed':String(S.swap===v), onclick:()=>{ S.swap=v; save(); render(); }}, l)))));
+  add(m, h('section',{class:'card'}, h('h2',{},'🛍 しなものと ねだん'), h('p',{class:'hint'},'なまえ・ねだん・しゃしんを かえられます。'),
+    h('div',{class:'row'}, SHOPS.map(s=>h('button',{class:'btn small', onclick:()=>openEditor(s.id)}, s.icon, s.name, DB.edits[s.id]?' ✏️':''))),
+    h('div',{class:'lbl'},'おうちの おみせ'),
+    h('div',{class:'row'}, DB.custom.map(s=>h('button',{class:'btn small', onclick:()=>openEditor(s.id)}, s.icon, s.name)), h('button',{class:'btn small', onclick:()=>newCustom()},'＋ つくる'))));
+  const jsonIn=h('input',{type:'file', hidden:true, accept:'.json,application/json', onchange:e=>{ const file=e.target.files[0]; e.target.value=''; if(file) importFile(file); }});
+  const withPh=h('input',{type:'checkbox', checked:true});
+  add(m, h('section',{class:'card'}, h('h2',{},'💾 バックアップ'),
+    h('p',{class:'hint'},'データは この ブラウザの なかだけに あります。きしゅへんこうの ときは かきだして ください。'),
+    h('label',{class:'sw'}, withPh, 'しゃしんも ふくめる'),
+    h('div',{class:'row'}, h('button',{class:'btn primary', onclick:()=>exportBackup(withPh.checked)},'かきだす'), h('button',{class:'btn', onclick:()=>jsonIn.click()},'よみこむ'), jsonIn,
+      h('button',{class:'btn danger', onclick:async()=>{ if(!await ask('ひと・せってい・しなもの・しゃしん・きろくを ぜんぶ けします。もとに もどせません。','ぜんぶ けす',{danger:true})) return; DB=freshDB(); save(); await cleanupPhotos(); render(); toast('けしました'); }},'ぜんぶ けす'))));
+  add(m, footerEl()); add(f,m);
+  return f;
+}
+function exportBackup(withPh){
+  const p={app:APP, v:1, t:Date.now(), db:DB};
+  if(withPh){ const u=usedPhotos(); p.photos=[...u].filter(id=>PH.has(id)).map(id=>({i:id, d:PH.get(id)})); }
+  const d=new Date();
+  download(`おみせやさんごっこ_バックアップ_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`, JSON.stringify(p), 'application/json');
+}
+async function importFile(file){
+  if(file.size>200*1024*1024){ toast('ファイルが おおきすぎます'); return; }
+  let p; try{ p=JSON.parse(await file.text()); }catch(e){ info('よみこめませんでした。'); return; }
+  const s=p && p.app===APP ? sanitize(p.db) : null;
+  if(!s){ info('「おみせやさんごっこ」の バックアップでは ないようです。'); return; }
+  if(!await ask(`いまの データを、この バックアップで おきかえます（しなもの ${s.custom.length}みせ・レシート ${s.hist.length}まい）。`,'おきかえる',{danger:true})) return;
+  for(const x of Array.isArray(p.photos)?p.photos.slice(0,2000):[]){ const id=str(x&&x.i,40); if(id && typeof x.d==='string' && /^data:image\/(jpeg|png|webp);base64,/.test(x.d) && x.d.length<3e6) try{ await photoPut({id, d:x.d}); }catch(e){} }
+  DB=s; save(); closeModals(); V.screen='home'; render(); toast('よみこみました');
+}
+
+/* ===== しなものの へんしゅう ===== */
+function newCustom(fromHome){
+  if(DB.custom.length>=12){ toast('おうちの おみせは 12こまでです'); return; }
+  const s={id:uid(), name:'おうちのおみせ', icon:'🏠', ph:'', items:[]};
+  V.editor={id:s.id, isNew:true, fromHome:!!fromHome, name:s.name, icon:s.icon, ph:'', items:[]};
+  V.screen='editor'; render();
+}
+function openEditor(id, fromHome){
+  const b=SHOP[id];
+  if(b) V.editor={id, builtin:true, name:b.name, icon:b.icon, items:(DB.edits[id]||builtinItems(b)).map(x=>({...x}))};
+  else { const c=DB.custom.find(s=>s.id===id); if(!c) return; V.editor={id, name:c.name, icon:c.icon, ph:c.ph, items:c.items.map(x=>({...x}))}; }
+  V.editor.fromHome=!!fromHome;
+  V.screen='editor'; render(); window.scrollTo(0,0);
+}
+async function pickPhoto(){
+  return new Promise(res=>{
+    const inp=h('input',{type:'file', accept:'image/*', hidden:true});
+    inp.onchange=async()=>{ const f=inp.files[0]; inp.remove(); if(!f){ res(null); return; } try{ const p=await makePhoto(f); await photoPut(p); res(p.id); }catch(e){ toast('しゃしんを よみこめませんでした'); res(null); } };
+    document.body.append(inp); inp.click();
+  });
+}
+function renderEditor(){
+  const E=V.editor;
+  const back=async()=>{ if(!await ask('ほぞんしないで もどりますか？','もどる')) return; V.screen=E.fromHome?'home':'settings'; V.editor=null; cleanupPhotos(); render(); };
+  const f=document.createDocumentFragment();
+  add(f, headerEl(E.builtin?`${E.icon} ${E.name}の しなもの`:'🏠 おうちの おみせ', back));
+  const m=h('main',{class:'wrap'});
+  if(!E.builtin) add(m, h('section',{class:'card'}, h('h2',{},'おみせ'),
+    h('div',{class:'ed'}, h('button',{type:'button', class:'pic', 'aria-label':'おみせの しゃしん', onclick:async()=>{ const id=await pickPhoto(); if(id){ E.ph=id; render(); } }}, E.ph&&PH.has(E.ph)?h('img',{src:PH.get(E.ph), alt:''}):E.icon),
+      h('div',{class:'f'}, h('input',{type:'text', class:'nm', maxlength:'16', value:E.name, placeholder:'おみせの なまえ（れい：ぬいぐるみやさん）', 'aria-label':'おみせの なまえ', oninput:e=>{ E.name=e.target.value; }}),
+        h('select',{'aria-label':'マーク', onchange:e=>{ E.icon=e.target.value; render(); }}, SHOP_ICONS.map(i=>h('option',{value:i, selected:E.icon===i}, i))),
+        E.ph?h('button',{class:'btn small ghost', onclick:()=>{ E.ph=''; render(); }},'しゃしんを はずす'):null)),
+    h('p',{class:'hint'},'おうちの おもちゃや ものを しゃしんに とって、しなものに できます。しゃしんは この たんまつの なかだけに ほぞんされます。')));
+  const it=E.items;
+  add(m, h('section',{class:'card'}, h('h2',{}, `しなもの（${it.length}こ・24こまで）`),
+    h('p',{class:'hint'},'「ねだん」は レベル2（10えんきざみ）、「レベル3」は 1えんきざみの ねだん、「●」は レベル1の コインの かずです。いろは「あかい ものを ください」などの おねがいカードに つかいます。'),
+    it.map((x,i)=>h('div',{class:'ed'},
+      h('button',{type:'button', class:'pic', 'aria-label':`${x.n}の しゃしん`, onclick:async()=>{ const id=await pickPhoto(); if(id){ x.ph=id; render(); } }}, x.ph&&PH.has(x.ph)?h('img',{src:PH.get(x.ph), alt:''}):x.e),
+      h('div',{},
+        h('div',{class:'f'}, h('input',{type:'text', class:'nm', maxlength:'16', value:x.n, 'aria-label':'なまえ', oninput:e=>{ x.n=e.target.value; }}),
+          h('input',{type:'text', maxlength:'4', value:x.e, style:'width:60px;text-align:center', 'aria-label':'えもじ', oninput:e=>{ x.e=e.target.value; }}),
+          x.ph?h('button',{class:'btn small ghost', onclick:()=>{ x.ph=''; render(); }},'しゃしんを はずす'):null),
+        h('div',{class:'f', style:'margin-top:6px'},
+          h('label',{},'ねだん', h('input',{type:'number', min:'1', step:'10', value:x.p, onchange:e=>{ const v=int(e.target.value,1,99990,x.p); if(x.q===x.p) x.q=v; x.p=v; x.c=Math.max(1,Math.min(5,Math.round(v/100)||1)); render(); }}),'えん'),
+          h('label',{},'レベル3', h('input',{type:'number', min:'1', value:x.q, onchange:e=>{ x.q=int(e.target.value,1,99999,x.q); }}),'えん'),
+          h('label',{},'●', h('input',{type:'number', min:'1', max:'9', value:x.c, style:'width:60px', onchange:e=>{ x.c=int(e.target.value,1,9,x.c); }})),
+          h('select',{'aria-label':'いろ', onchange:e=>{ x.col=e.target.value; }}, COLORS.map(c=>h('option',{value:c, selected:x.col===c}, c||'いろ なし'))),
+          h('button',{class:'btn small ghost', 'aria-label':`${x.n}を けす`, onclick:()=>{ E.items.splice(i,1); render(); }},'✕'))))),
+    it.length<24 ? h('div',{class:'row', style:'margin-top:10px'},
+      h('button',{class:'btn', onclick:async()=>{ const id=await pickPhoto(); E.items.push({id:uid(), e:'🎁', ph:id||'', n:`しなもの${E.items.length+1}`, c:1, p:100, q:100, col:''}); render(); }},'📷 しゃしんで ふやす'),
+      h('button',{class:'btn', onclick:()=>{ E.items.push({id:uid(), e:'🎁', ph:'', n:`しなもの${E.items.length+1}`, c:1, p:100, q:100, col:''}); render(); }},'＋ えもじで ふやす')) : null));
+  add(m, h('div',{class:'sticky'},
+    E.builtin && DB.edits[E.id] ? h('button',{class:'btn', onclick:async()=>{ if(!await ask('はじめの しなものと ねだんに もどしますか？','もどす',{danger:true})) return; delete DB.edits[E.id]; save(); V.screen='settings'; V.editor=null; cleanupPhotos(); render(); }},'はじめに もどす') : null,
+    !E.builtin && !E.isNew ? h('button',{class:'btn danger', onclick:async()=>{ if(!await ask(`「${E.name}」を けしますか？`,'けす',{danger:true})) return; DB.custom=DB.custom.filter(s=>s.id!==E.id); save(); V.screen='settings'; V.editor=null; cleanupPhotos(); render(); }},'おみせを けす') : null,
+    h('button',{class:'btn big primary', onclick:()=>saveEditor()},'ほぞんする')));
+  add(f,m);
+  return f;
+}
+function saveEditor(){
+  const E=V.editor;
+  const items=E.items.map(cleanItem).filter(Boolean);
+  if(!E.builtin && !items.length){ toast('しなものを 1つ いじょう いれてね'); return; }
+  if(E.builtin) DB.edits[E.id]=items;
+  else {
+    const s=cleanShop({id:E.id, name:E.name, icon:E.icon, ph:E.ph, items});
+    const i=DB.custom.findIndex(x=>x.id===E.id); if(i>=0) DB.custom[i]=s; else DB.custom.push(s);
+  }
+  save(); cleanupPhotos(); toast('ほぞんしました');
+  const id=E.id; V.editor=null;
+  if(!E.builtin && E.isNew){ openPrep(id); return; }
+  V.screen=E.fromHome?'home':'settings'; render();
+}
+
+/* ===== 描画 ===== */
+const $app=document.getElementById('app');
+function render(){
+  let body;
+  switch(V.screen){
+    case 'play': body=G?renderPlay():renderHome(); break;
+    case 'prep': body=renderPrep(); break;
+    case 'close': body=G?renderClose():renderHome(); break;
+    case 'records': body=renderRecords(); break;
+    case 'settings': body=renderSettings(); break;
+    case 'editor': body=V.editor?renderEditor():renderSettings(); break;
+    case 'wallet': body=renderWallet(); break;
+    case 'help': body=renderHelp(); break;
+    default: V.screen='home'; body=renderHome();
+  }
+  put($app, body);
+}
+window.addEventListener('storage',e=>{ if(e.key===STORE_KEY && V.screen==='home'){ DB=load(); render(); } });
+if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+render();
+photoLoadAll().then(()=>{ render(); setTimeout(cleanupPhotos,3000); });
+})();
+</script>
+</body>
+</html>
